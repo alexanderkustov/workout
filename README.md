@@ -1,0 +1,113 @@
+# Classic Physique Training Plan
+
+Five-day Push / Pull / Legs / Upper / Lower rotation, prioritising upper chest, back width, lateral delts and balanced lower-body development.
+
+**Rotation:** Push → Pull → Quad Legs + Core → Upper → Posterior Legs + Core. Rest days pause the rotation rather than skipping a session.
+
+## Training rules
+
+- 74–75 working sets per rotation, plus 2 optional cable-crunch sets. Warm-ups do not count.
+- Keep most sets at 1–2 reps in reserve (RIR). The final isolation set can go closer to failure if form holds.
+- Use double progression: reach the top of the rep range across working sets with the planned reserve, then make the smallest available load increase. Do not sacrifice range of motion or control for weight.
+- The loads below are personal reference loads, not universal prescriptions. Dumbbell weights are per hand unless stated otherwise. On a different machine, calibrate with warm-ups rather than converting stack numbers.
+- Log working sets, repetitions, load, setup and final-set RIR. Use consistent rest intervals.
+- Do not add sets just because equipment is available. If recovery is poor, reduce load or take a rest day.
+
+## Day 1 — Push (chest and triceps)
+
+**13 working sets**
+
+| Exercise | Sets × reps | Load / progression | Rest |
+|---|---:|---|---:|
+| Incline barbell press | 3 × 6–8 | 80 kg; trial 82.5 kg if recovered and previous 8/8/8 was clean | 3 min |
+| Machine chest press | 2 × 10–15 | 50 kg reference on comparable machine; reduce if needed | 2 min |
+| DB or cable lateral raise | 3 × 12–15 | 10 kg DB; cable by strict reps | 60–90 s |
+| Pec deck | 2 × 12–15 | 41–50 kg reference; calibrate on current stack | 90 s |
+| Overhead cable triceps extension | 3 × 10–15 | 29 kg reference; recalibrate if pulley differs | 90 s |
+
+**Warm-up:** Incline press 20 × 12, 40 × 8, 60 × 5, 70 × 3 kg/reps; adjust if needed before work sets.
+
+- Incline: target controlled reps without grinding; use a timer for the 3-minute rests.
+- Lateral raises: no swinging. Pec deck: controlled stretch.
+- Overhead extensions replace pushdowns on Push; pushdowns remain on Upper.
+
+## Day 2 — Pull (width and biceps)
+
+**15 working sets**
+
+| Exercise | Sets × reps | Load / progression | Rest |
+|---|---:|---|---:|
+| Pull-ups | 3 × 6–8 | Bodyweight; target 8/8/8 strict | 3 min |
+| One-arm DB row | 3 × 8–10/side | 35 kg | 2 min after both sides |
+| Neutral-grip lat pulldown | 2 × 10–12 | 59 kg on comparable stack | 2 min |
+| Rope face pull | 2 × 15–20 | 55 lb (~25 kg) on comparable stack | 60–90 s |
+| Incline DB curl | 3 × 10–12 | 12.5 kg | 90 s |
+| DB hammer curl | 2 × 12–15 | 15 kg | 75–90 s |
+
+**Pull-up warm-up:** 8 light pulldowns or assisted pull-ups, 5 scapular pull-ups, 3 strict bodyweight pull-ups; rest 2 minutes before working sets.
+
+- Rows: keep torso still, target 10/10/10. Use straps if grip is limiting; chest-supported row is a like-for-like option if lower-back fatigue affects bracing.
+- Pulldown: aim for 12/12 without rocking.
+- Face pulls: pull to eye level, reduce load if 15 clean reps are not possible.
+- Incline curls: cap first set at 12 and work towards 12/12/12. Hammer curls: 15/15.
+
+## Day 3 — Quad Legs + Core
+
+**14 working sets**
+
+| Exercise | Sets × reps | Load / progression | Rest |
+|---|---:|---|---:|
+| Incline leg press OR V-squat | 3 × 10–12 | Leg press: 150 kg total plates on comparable sled; V-squat: warm up unloaded, then calibrate from 10 kg plates/side | 3 min |
+| Leg extension | 2 × 10–15 | 75 kg on comparable stack | 90 s |
+| Seated leg curl | 3 × 12–15 | 75 kg on comparable stack | 90 s |
+| Supported single-leg standing calf raise | 3 × 12–15/leg | +12.5 kg DB reference | 60–90 s |
+| Plank | 3 × 30–45 s | Bodyweight | 60 s |
+
+**Leg press warm-up on comparable sled:** empty × 10, 60 kg × 8, 100 kg × 5, 130 kg × 3; then working load. Record total plates separately from sled weight.
+
+- Preserve depth and control. Progress the press only when 12/12/12 is clean with reserve.
+- Use either leg press or V-squat, not both. Recalibrate extensions and curls on unfamiliar stacks.
+- Calves: stable support, controlled lowering, no bouncing. Add load only when full-range reps justify it.
+- Planks: stop before hips sag; aim for 45 seconds on all sets.
+
+## Day 4 — Upper (V-taper and arms)
+
+**20–21 working sets**
+
+| Exercise | Sets × reps | Load / progression | Rest |
+|---|---:|---|---:|
+| Incline DB press | 3 × 8–12 | 34 kg first two sets; 40 kg top set if controlled | 3 min |
+| Hammer Strength seated row OR T-bar row | 3 × 10–12 | Hammer Strength: build towards 60 kg plates/side; T-bar: 40 kg on comparable machine | 2 min |
+| Lat pulldown | 3 × 10–12 | 33 kg dual-pulley reference; 52 kg original stack | 2 min |
+| Single-arm cable lateral raise | 3–4 × 10–15/arm | 10 kg or 5.7 kg depending on pulley setup | 60–75 s after both arms |
+| DB lateral raise | 2 × 12–15 | 10 kg if strict; otherwise 7.5 kg | 75 s |
+| Cable curl | 3 × 12–15 | 24 kg or 29 kg depending on setup | 90 s |
+| Triceps pushdown | 3 × 12–15 | 24 kg or 29 kg depending on setup | 90 s |
+
+- Repeat 40 kg × 8 on the incline top set before increasing; note remaining clean reps.
+- Aim for 33 kg × 12/12/12 on the same pulldown setup. Record whether the pin reading is per stack or total.
+- Cable laterals before DB laterals. No second chest press or make-up sets.
+- Optional curl/pushdown superset: rest 90 seconds after each pair.
+
+## Day 5 — Posterior Legs + Core
+
+**12 working sets + 2 optional**
+
+| Exercise | Sets × reps | Load / progression | Rest |
+|---|---:|---|---:|
+| DB Romanian deadlift | 3 × 8–10 | 30–34 kg; 36 kg top set if controlled | 3 min |
+| Leg curl (kneeling, seated or lying) | 2 × 12–15 | MTS unilateral kneeling curl: pin readings 40–50 used for 10 reps; choose a load for target reps and verify kg/lb | 90 s |
+| DB reverse lunge OR V-squat | 2 × 8–10/leg (lunge) or 2 × 10–12 (V-squat) | 16–17.5 kg DB; V-squat: unloaded warm-up then 10 kg plates/side to calibrate | 2–3 min |
+| Supported single-leg standing calf raise | 2 × 12–15/leg | +20 kg DB if full range remains strict; reduce if necessary | 60–90 s |
+| Hanging leg raise | 3 × 10–12 | Bodyweight; aim 12/12/12 | 60–90 s |
+| Cable crunch (optional) | 2 × 10–15 | 40 kg reference; reduce to meet range as needed | 60 s |
+
+- RDL: hinge at hips, keep dumbbells close, stop at the deepest controlled position. Last top set was 36 kg × 10; repeat it with strict form before increasing. Do not assume all three sets are ready for 36 kg.
+- Kneeling curl: one leg at a time. Keep its stack readings separate from seated or lying machines.
+- Lunges: count reps per leg rather than total steps. V-squat replaces lunges if used, not an additional exercise; preferably use the V-squat on Quad day.
+- Calves: controlled stretch with stable support. Do not improvise calf raises on a V-squat footplate.
+- Hanging leg raises: no swinging. Add optional crunches only if useful.
+
+## Progression review
+
+Review completed sessions after each rotation. Increase load when the planned rep range and form are consistently achieved, hold loads when adapting to new machines, and take recovery days as needed.
