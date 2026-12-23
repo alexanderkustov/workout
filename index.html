@@ -27,6 +27,17 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);f
 @media(max-width:650px){.shell{padding-left:14px;padding-right:14px}.top{padding-top:10px;padding-bottom:10px}main{padding-top:23px}.day,.rule-block{padding:16px;margin:16px 0}h2{font-size:1.3rem;scroll-margin-top:112px}table{display:block;margin:14px 0;max-width:100%}thead{position:absolute;clip:rect(0,0,0,0);clip-path:inset(50%);height:1px;width:1px;overflow:hidden}tbody{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;background:#22262c;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:12px}td{display:block;padding:0;border:0;white-space:normal!important}td:first-child{font-size:1rem;grid-column:1/-1;width:auto;line-height:1.35}td:nth-child(2){grid-column:1;grid-row:2;white-space:normal}td:nth-child(4){grid-column:2;grid-row:2;text-align:right}td:nth-child(3){grid-column:1/-1;color:var(--muted);font-size:.86rem}td:nth-child(3)::before{content:"LOAD  ";color:var(--accent);font-weight:700;font-size:.65rem;letter-spacing:.07em}td:nth-child(4)::before{content:"REST  ";font-weight:700;font-size:.65rem;letter-spacing:.07em}.repo{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{background:white;color:black}header{position:static}header,footer{display:none}.day,.rule-block{background:white;border-color:#ccc}strong,.day h2,td:nth-child(2),li,td:nth-child(4){color:black}a{color:black}table{font-size:11px}.day{break-inside:avoid}}
+
+[hidden]{display:none!important}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible}
+nav a{text-align:center;padding:9px 5px;font-size:.9rem;min-height:43px;display:flex;align-items:center;justify-content:center}
+nav a[aria-current="page"]{background:var(--accent);color:#151719;border-color:var(--accent)}
+nav a:hover{border-color:var(--accent)}
+.enhanced main{padding-top:10px}.enhanced .day{margin-top:14px}
+.enhanced #plan > h1{position:absolute;clip:rect(0,0,0,0);clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.notes{margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px;color:var(--muted)}
+.notes summary{cursor:pointer;font-weight:700;color:var(--text);padding:4px 0}.notes h2{font-size:1.2rem;margin-top:18px}.notes .rule-block{border:0;margin:10px 0;padding:0;background:none}
+@media(max-width:650px){nav{gap:5px}nav a{font-size:.79rem;padding:8px 3px}.enhanced main{padding-top:5px}.enhanced .day{margin-top:10px}.notes{margin-top:12px}}
 </style>
 </head>
 <body>
@@ -42,8 +53,20 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);f
 <script>
 const plan=document.querySelector('#plan');
 const nav=document.querySelector('#day-nav');
-const sections=[...plan.querySelectorAll(':scope > h2')];
-for(const h of sections){
+const headings=[...plan.querySelectorAll(':scope > h2')];
+const days=new Map();
+const labels=['Push','Pull','Quads','Upper','Lower'];
+const notes=document.createElement('details');
+notes.className='notes';
+const summary=document.createElement('summary');
+summary.textContent='Training rules & progression';
+notes.append(summary);
+const firstHeading=headings[0];
+if(firstHeading){
+  const intro=[...plan.children].filter(e=>e!==firstHeading&&e.tagName!=='H1'&&Boolean(firstHeading.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_PRECEDING));
+  for(const e of intro)notes.append(e);
+}
+for(const h of headings){
   const day=h.textContent.match(/^Day (\d+)\s*[—–-]\s*([^()]+)/);
   const box=document.createElement('section');
   box.className=day?'day':'rule-block';
@@ -52,9 +75,42 @@ for(const h of sections){
   let next=after;
   while(next&&next.tagName!=='H2'){const sibling=next.nextElementSibling;box.append(next);next=sibling}
   if(day){
-    h.id='day-'+day[1];
-    const link=document.createElement('a');link.href='#'+h.id;link.textContent=day[1]+' · '+day[2].trim();nav.append(link);
+    const id='day-'+day[1];
+    h.id=id;box.setAttribute('aria-labelledby',id);
+    const link=document.createElement('a');
+    link.href='#'+id;
+    link.textContent=labels[Number(day[1])-1]||day[2].trim();
+    link.setAttribute('aria-label','Day '+day[1]+': '+day[2].trim());
+    nav.append(link);
+    days.set(id,{box,link});
+    link.addEventListener('click',e=>{
+      e.preventDefault();
+      if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+      selectDay(id,true);
+    });
+  }else {
+    notes.append(box);
   }
+}
+function selectDay(id,scroll){
+  const chosen=days.has(id)?id:days.keys().next().value;
+  if(!chosen)return;
+  for(const [key,{box,link}] of days){
+    box.hidden=key!==chosen;
+    if(key===chosen)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  try{localStorage.setItem('workout-selected-day',chosen)}catch{}
+  if(scroll)window.scrollTo({top:0,behavior:'instant'});
+}
+if(days.size){
+  plan.append(notes);
+  document.documentElement.classList.add('enhanced');
+  let saved;
+  try{saved=localStorage.getItem('workout-selected-day')}catch{}
+  selectDay(location.hash.slice(1)||saved,false);
+  window.addEventListener('hashchange',()=>selectDay(location.hash.slice(1),true));
+  window.addEventListener('popstate',()=>selectDay(location.hash.slice(1),true));
 }
 </script>
 </body>
