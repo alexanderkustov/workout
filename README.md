@@ -12,6 +12,7 @@ Five-day Push / Pull / Legs / Upper / Lower rotation, prioritising upper chest, 
 - The loads below are personal reference loads, not universal prescriptions. Dumbbell weights are per hand unless stated otherwise. On a different machine, calibrate with warm-ups rather than converting stack numbers.
 - Log working sets, repetitions, load, setup and final-set RIR. Use consistent rest intervals.
 - Do not add sets just because equipment is available. If recovery is poor, reduce load or take a rest day.
+- If several lifts regress across two comparable rotations and recovery is poor (e.g. persistently poor sleep or unusual fatigue), take one lighter rotation: reduce total working sets by roughly one-third to one-half and keep sets further from failure. Resume normal volume once recovery improves.
 
 ## Day 1 — Push (chest and triceps)
 
@@ -76,18 +77,19 @@ Five-day Push / Pull / Legs / Upper / Lower rotation, prioritising upper chest, 
 
 | Exercise | Sets × reps | Load / progression | Rest |
 |---|---:|---|---:|
-| Incline DB press | 3 × 8–12 | 34 kg first two sets; 40 kg top set if controlled | 3 min |
+| Incline DB press | 3 × 8–12 | 34 kg first two sets; 40 kg top set if controlled; fallback 36–38 kg | 3 min |
 | Hammer Strength seated row OR T-bar row | 3 × 10–12 | Hammer Strength: build towards 60 kg plates/side; T-bar: 40 kg on comparable machine | 2 min |
 | Lat pulldown | 3 × 10–12 | 33 kg dual-pulley reference; 52 kg original stack | 2 min |
 | Single-arm cable lateral raise | 3–4 × 10–15/arm | 10 kg or 5.7 kg depending on pulley setup | 60–75 s after both arms |
-| DB lateral raise | 2 × 12–15 | 10 kg if strict; otherwise 7.5 kg | 75 s |
+| DB lateral raise | 1 × 12–15 | 10 kg if strict; otherwise 7.5 kg | 75 s |
+| Reverse pec deck OR cable rear-delt raise | 1 × 12–15 | Calibrate for strict reps with 1–2 RIR | 75–90 s |
 | Cable curl | 3 × 12–15 | 24 kg or 29 kg depending on setup | 90 s |
 | Triceps pushdown | 3 × 12–15 | 24 kg or 29 kg depending on setup | 90 s |
 
-- Repeat 40 kg × 8 on the incline top set before increasing; note remaining clean reps.
+- Repeat 40 kg × 8 on the incline top set before increasing; note remaining clean reps. If fewer than 8 clean reps are available, use 36–38 kg on the next top set.
 - Aim for 33 kg × 12/12/12 on the same pulldown setup. Record whether the pin reading is per stack or total.
-- Cable laterals before DB laterals. No second chest press or make-up sets.
-- Optional curl/pushdown superset: rest 90 seconds after each pair.
+- Cable laterals before DB laterals. Trial one rear-delt set in place of the second DB lateral set; reassess after two rotations. No second chest press or make-up sets.
+- Default arm superset: cable curl → triceps pushdown → rest 90 seconds; repeat for three rounds. Use straight sets if equipment access or performance makes the pairing impractical.
 
 ## Day 5 — Posterior Legs + Core
 
@@ -105,8 +107,8 @@ Five-day Push / Pull / Legs / Upper / Lower rotation, prioritising upper chest, 
 - RDL: hinge at hips, keep dumbbells close, stop at the deepest controlled position. Last top set was 36 kg × 10; repeat it with strict form before increasing. Do not assume all three sets are ready for 36 kg.
 - Kneeling curl: one leg at a time. Keep its stack readings separate from seated or lying machines.
 - Lunges: count reps per leg rather than total steps. V-squat replaces lunges if used, not an additional exercise; preferably use the V-squat on Quad day.
-- Calves: controlled stretch with stable support. Do not improvise calf raises on a V-squat footplate.
-- Hanging leg raises: no swinging. Add optional crunches only if useful.
+- Calves: controlled stretch with stable support. Keep standing raises as the default on both lower-body days; they train the soleus as well as the gastrocnemius. Do not improvise calf raises on a V-squat footplate.
+- Hanging leg raises: no swinging. Add the two optional crunch sets only if the abs are still fresh enough for controlled reps and recovery is good; otherwise skip them. Hitting 12/12/12 on hanging raises is not a prerequisite.
 
 ## Progression review
 
