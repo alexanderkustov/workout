@@ -164,7 +164,9 @@ if(days.size){
 
 
 /* The README remains canonical; compact values are derived from its rendered cells. */
-function shortLoad(value){
+function shortLoad(value,name=''){
+  if(/\bOR\b/i.test(name)&&!/^calibrate\b/i.test(value))return /\bDB\s+reverse\s+lunge\b/i.test(name)?'By exercise*':'By machine*';
+  if(/\bLeg curl \(kneeling, seated or lying\)/i.test(name)||/\bdual-pulley\b.*\boriginal stack\b/i.test(value))return 'By machine*';
   if(/^bodyweight\b/i.test(value))return "BW";
   if(/^calibrate\b/i.test(value))return "Calibrate";
   const pin=value.match(/pin readings\s*([\d.]+(?:[–-][\d.]+)?)/i);
@@ -199,7 +201,7 @@ for(const {box} of days.values()){
     const cells=row.querySelectorAll("td");
     if(cells.length!==4)continue;
     const name=cells[0].textContent.trim(),load=cells[2].textContent.trim(),rest=cells[3].textContent.trim();
-    for(const [cell,original,short,kind] of [[cells[2],load,shortLoad(load),"load"],[cells[3],rest,shortRest(rest),"rest"]]){
+    for(const [cell,original,short,kind] of [[cells[2],load,shortLoad(load,name),"load"],[cells[3],rest,shortRest(rest),"rest"]]){
       const full=document.createElement("span"),compact=document.createElement("span");
       full.className="full-"+kind;compact.className="compact-"+kind;full.textContent=original;compact.textContent=short;compact.title=original;
       compact.setAttribute("aria-label",original);
