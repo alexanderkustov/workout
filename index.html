@@ -56,7 +56,28 @@ nav a:hover{border-color:var(--accent)}
 .badge{display:inline-grid;place-items:center;border-radius:50%;width:25px;height:25px;color:#101417;font-weight:800;background:#63d4df}
 .badge.primary{background:#e5fa35}
 .muscle-note{font-size:.76rem;color:var(--muted);margin-top:12px;line-height:1.45}
-.muscle-figure{overflow:hidden}.form-cue{font-size:.86rem;background:#252932;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0}.form-cue strong{display:block;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.form-cue span{color:var(--text)}</style>
+.muscle-figure{overflow:hidden}.form-cue{font-size:.86rem;background:#252932;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0}.form-cue strong{display:block;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.form-cue span{color:var(--text)}
+/* Compact gym-floor list: name, then load | sets/reps | rest. */
+.compact-load,.compact-rest,.load-notes{display:none}
+@media(max-width:650px){
+ .enhanced .day{padding:16px 16px 12px}
+ .enhanced .day table{margin:8px 0 10px}
+ .enhanced .day tbody tr{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:13px 0;grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) minmax(0,.85fr);gap:4px 8px}
+ .enhanced .day tbody tr:last-child{border-bottom:0}
+ .enhanced .day td:first-child{grid-column:1/-1;grid-row:1;font-size:1rem;line-height:1.45;font-weight:700}
+ .enhanced .day td:nth-child(3){grid-column:1;grid-row:2;font-size:.91rem;color:var(--text);font-weight:600}
+ .enhanced .day td:nth-child(3)::before,.enhanced .day td:nth-child(4)::before{content:none}
+ .enhanced .day td:nth-child(2){grid-column:2;grid-row:2;text-align:center;font-size:.91rem;font-weight:700;white-space:normal!important;overflow-wrap:normal}
+ .enhanced .day td:nth-child(4){grid-column:3;grid-row:2;text-align:right;font-size:.86rem;white-space:normal!important}
+ .enhanced .day .full-load,.enhanced .day .full-rest{display:none}
+ .enhanced .day .compact-load,.enhanced .day .compact-rest{display:inline}
+ .enhanced .day .compact-rest::before{content:"◷ ";opacity:.8}
+ .enhanced .day .load-notes{display:block;border-top:1px solid var(--line);padding:9px 0;margin:0 0 10px;color:var(--muted);font-size:.84rem}
+ .enhanced .day .load-notes summary{cursor:pointer;color:var(--accent);font-weight:650;padding:5px 0}
+ .enhanced .day .load-notes li{margin:6px 0}
+ .enhanced .day .load-notes strong{color:var(--text)}
+}
+</style>
 </head>
 <body>
 <header>
@@ -139,6 +160,55 @@ if(days.size){
   selectDay(location.hash.slice(1)||saved,false);
   window.addEventListener('hashchange',()=>selectDay(location.hash.slice(1),true));
   window.addEventListener('popstate',()=>selectDay(location.hash.slice(1),true));
+}
+
+
+/* The README remains canonical; compact values are derived from its rendered cells. */
+function shortLoad(value){
+  if(/^bodyweight\b/i.test(value))return "BW";
+  if(/^calibrate\b/i.test(value))return "Calibrate";
+  const pin=value.match(/pin readings\s*([\d.]+(?:[–-][\d.]+)?)/i);
+  if(pin)return pin[1]+" pin";
+  const weights=[...value.matchAll(/\+?[\d.]+(?:[–-][\d.]+)?\s*kg/gi)].map(m=>m[0]);
+  if(!weights.length)return "See load notes";
+  const first=weights[0];
+  if(/total plates/i.test(value))return first+" plates";
+  if(/plates\/side/i.test(value))return first+"/side";
+  if(weights.length>1&&/\b(?:trial|top set|depending on|dual-pulley)\b/i.test(value)&&!/recalibrate|different machine|unfamiliar/i.test(value)){
+    return first.replace(/\s*kg$/i,"")+" / "+weights[1];
+  }
+  if(weights.length>1&&/\bor\b/i.test(value)&&!value.includes(";"))return first.replace(/\s*kg$/i,"")+" / "+weights[1];
+  return first;
+}
+function shortRest(value){
+  const m=value.match(/^(\d+)(?:[–-](\d+))?\s*(min|s)\b(.*)$/i);
+  if(!m)return value;
+  const format=n=>{let seconds=Number(n)*(m[3].toLowerCase()==="min"?60:1);return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")};
+  return format(m[1])+(m[2]?"–"+format(m[2]):"")+(m[4].trim()?"*":"");
+}
+for(const {box} of days.values()){
+  const table=box.querySelector("table");
+  if(!table)continue;
+  const loadNotes=document.createElement("details");
+  loadNotes.className="load-notes";
+  const noteSummary=document.createElement("summary");
+  noteSummary.textContent="Load details & rest notes (*)";
+  const noteList=document.createElement("ul");
+  loadNotes.append(noteSummary,noteList);
+  for(const row of table.querySelectorAll("tbody tr")){
+    const cells=row.querySelectorAll("td");
+    if(cells.length!==4)continue;
+    const name=cells[0].textContent.trim(),load=cells[2].textContent.trim(),rest=cells[3].textContent.trim();
+    for(const [cell,original,short,kind] of [[cells[2],load,shortLoad(load),"load"],[cells[3],rest,shortRest(rest),"rest"]]){
+      const full=document.createElement("span"),compact=document.createElement("span");
+      full.className="full-"+kind;compact.className="compact-"+kind;full.textContent=original;compact.textContent=short;compact.title=original;
+      compact.setAttribute("aria-label",original);
+      cell.replaceChildren(full,compact);
+    }
+    const li=document.createElement("li"),b=document.createElement("strong");b.textContent=name+": ";
+    li.append(b,document.createTextNode(load+" · Rest: "+rest));noteList.append(li);
+  }
+  table.after(loadNotes);
 }
 
 const muscleMaps={
