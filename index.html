@@ -56,7 +56,7 @@ nav a:hover{border-color:var(--accent)}
 .badge{display:inline-grid;place-items:center;border-radius:50%;width:25px;height:25px;color:#101417;font-weight:800;background:#63d4df}
 .badge.primary{background:#e5fa35}
 .muscle-note{font-size:.76rem;color:var(--muted);margin-top:12px;line-height:1.45}
-</style>
+.muscle-figure{overflow:hidden}.form-cue{font-size:.86rem;background:#252932;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0}.form-cue strong{display:block;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.form-cue span{color:var(--text)}</style>
 </head>
 <body>
 <header>
@@ -70,37 +70,12 @@ nav a:hover{border-color:var(--accent)}
 <footer class="shell">Training plan · Always use the current README as the source of truth. <a href="https://github.com/alexanderkustov/workout/blob/main/README.md">View source</a></footer>
 
 <dialog class="muscle-dialog" id="muscle-modal" aria-labelledby="muscle-title">
-  <div class="muscle-head">
-    <div><p>Muscles worked</p><h2 id="muscle-title">Incline barbell press</h2></div>
-    <button class="modal-close" id="muscle-close" type="button" aria-label="Close muscle illustration">×</button>
-  </div>
+  <div class="muscle-head"><div><p>Muscles worked</p><h2 id="muscle-title"></h2></div><button class="modal-close" id="muscle-close" type="button" aria-label="Close muscle illustration">×</button></div>
   <div class="muscle-body">
-    <svg class="muscle-figure" viewBox="220 0 590 750" role="img" aria-label="Comic figure with markers indicating the upper chest, front shoulder and back of upper arm" xmlns="http://www.w3.org/2000/svg">
-      <image href="assets/figure.png" width="1122" height="1402"/>
-      <g stroke-linecap="round" stroke-linejoin="round">
-        <path d="M548 320 L658 278 L723 257" fill="none" stroke="#172025" stroke-width="7"/>
-        <path d="M548 320 L658 278 L723 257" fill="none" stroke="#e5fa35" stroke-width="4"/>
-        <circle cx="548" cy="320" r="12" fill="#e5fa35" stroke="#172025" stroke-width="3"/>
-        <circle cx="723" cy="257" r="25" fill="#e5fa35" stroke="#172025" stroke-width="3"/>
-        <text x="723" y="267" text-anchor="middle" font-family="system-ui,sans-serif" font-size="29" font-weight="800" fill="#172025">1</text>
-        <path d="M415 310 L351 285 L300 255" fill="none" stroke="#172025" stroke-width="7"/>
-        <path d="M415 310 L351 285 L300 255" fill="none" stroke="#63d4df" stroke-width="4"/>
-        <circle cx="415" cy="310" r="11" fill="#63d4df" stroke="#172025" stroke-width="3"/>
-        <circle cx="300" cy="255" r="25" fill="#63d4df" stroke="#172025" stroke-width="3"/>
-        <text x="300" y="265" text-anchor="middle" font-family="system-ui,sans-serif" font-size="29" font-weight="800" fill="#172025">2</text>
-        <path d="M324 421 L288 438 L264 475" fill="none" stroke="#172025" stroke-width="7"/>
-        <path d="M324 421 L288 438 L264 475" fill="none" stroke="#63d4df" stroke-width="4"/>
-        <circle cx="324" cy="421" r="11" fill="#63d4df" stroke="#172025" stroke-width="3"/>
-        <circle cx="264" cy="475" r="25" fill="#63d4df" stroke="#172025" stroke-width="3"/>
-        <text x="264" y="485" text-anchor="middle" font-family="system-ui,sans-serif" font-size="29" font-weight="800" fill="#172025">3</text>
-      </g>
-    </svg>
-    <div class="muscle-key">
-      <div><span class="badge primary">1</span><span><strong>Upper chest</strong><small>Primary emphasis · clavicular pectoralis major</small></span></div>
-      <div><span class="badge">2</span><span><strong>Front delts</strong><small>Assisting · anterior deltoid</small></span></div>
-      <div><span class="badge">3</span><span><strong>Triceps</strong><small>Assisting · elbow extension</small></span></div>
-    </div>
-    <p class="muscle-note">Markers indicate approximate muscle locations, not exact activation percentages. <a href="https://pubmed.ncbi.nlm.nih.gov/33049982/" target="_blank" rel="noopener">Exercise reference</a></p>
+    <svg class="muscle-figure" id="muscle-figure" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="muscle-key" id="muscle-key"></div>
+    <p class="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
+    <p class="muscle-note">Markers show approximate muscle locations, not measured activation percentages. Illustrations are anatomy poses, not equipment tutorials. <a id="muscle-source" target="_blank" rel="noopener">Exercise reference</a></p>
   </div>
 </dialog>
 <script>
@@ -166,25 +141,260 @@ if(days.size){
   window.addEventListener('popstate',()=>selectDay(location.hash.slice(1),true));
 }
 
-const inclineCell=[...plan.querySelectorAll('td:first-child')].find(td=>td.textContent.trim().toLowerCase()==='incline barbell press');
+const muscleMaps={
+  "incline barbell press": {
+    "title": "Incline barbell press",
+    "pose": "original",
+    "view": [
+      220,
+      0,
+      590,
+      750
+    ],
+    "muscles": [
+      [
+        "Upper chest",
+        "Primary emphasis · clavicular pectoralis major",
+        true,
+        548,
+        320,
+        723,
+        257,
+        658,
+        278
+      ],
+      [
+        "Front delts",
+        "Assisting · anterior deltoid",
+        false,
+        415,
+        310,
+        300,
+        255,
+        351,
+        285
+      ],
+      [
+        "Triceps",
+        "Assisting · elbow extension",
+        false,
+        324,
+        421,
+        264,
+        475,
+        288,
+        438
+      ]
+    ],
+    "cue": "Keep the shoulder blades supported and lower the bar under control.",
+    "source": "33049982"
+  },
+  "machine chest press": {
+    "title": "Machine chest press",
+    "pose": "sheet",
+    "view": [
+      0,
+      140,
+      565,
+      610
+    ],
+    "muscles": [
+      [
+        "Chest",
+        "Primary · pectoralis major",
+        true,
+        292,
+        363,
+        435,
+        260,
+        370,
+        306
+      ],
+      [
+        "Front delts",
+        "Assisting · anterior deltoid",
+        false,
+        204,
+        334,
+        85,
+        275,
+        140,
+        291
+      ],
+      [
+        "Triceps",
+        "Assisting · elbow extension",
+        false,
+        126,
+        391,
+        56,
+        508,
+        91,
+        457
+      ]
+    ],
+    "cue": "Set the seat so the handles are near mid-chest. Keep your wrists stacked and press without shrugging.",
+    "source": "31397215"
+  },
+  "db or cable lateral raise": {
+    "title": "DB or cable lateral raise",
+    "pose": "sheet",
+    "view": [
+      570,
+      0,
+      680,
+      490
+    ],
+    "muscles": [
+      [
+        "Side delts",
+        "Primary · lateral deltoid",
+        true,
+        810,
+        184,
+        671,
+        89,
+        737,
+        131
+      ],
+      [
+        "Upper traps",
+        "Assisting · upward rotation of the shoulder blade",
+        false,
+        866,
+        161,
+        1100,
+        78,
+        992,
+        95
+      ]
+    ],
+    "cue": "Lead with the elbows, keep a soft bend and lift to around shoulder height without swinging.",
+    "source": "32824894"
+  },
+  "pec deck": {
+    "title": "Pec deck",
+    "pose": "sheet",
+    "view": [
+      0,
+      140,
+      565,
+      610
+    ],
+    "muscles": [
+      [
+        "Chest",
+        "Primary · pectoralis major",
+        true,
+        282,
+        373,
+        435,
+        260,
+        370,
+        306
+      ],
+      [
+        "Front delts",
+        "Assisting · horizontal adduction",
+        false,
+        204,
+        334,
+        85,
+        275,
+        140,
+        291
+      ]
+    ],
+    "cue": "Keep a gentle bend in the elbows and bring the arms together; control the stretch on the way back.",
+    "source": "14626721"
+  },
+  "overhead cable triceps extension": {
+    "title": "Overhead cable triceps extension",
+    "pose": "sheet",
+    "view": [
+      1320,
+      0,
+      390,
+      570
+    ],
+    "muscles": [
+      [
+        "Triceps",
+        "Primary · all three heads, with long head emphasised at length",
+        true,
+        1437,
+        153,
+        1350,
+        280,
+        1377,
+        211
+      ]
+    ],
+    "cue": "Keep the upper arms high and relatively still; bend the elbows for a controlled stretch, then extend without arching your lower back.",
+    "source": "35819335"
+  }
+};
+const poses={original:{href:'assets/figure.png',width:1122,height:1402},sheet:{href:'assets/push-poses.png',width:1774,height:887}};
 const muscleModal=document.getElementById('muscle-modal');
-if(inclineCell&&muscleModal){
-  const trigger=document.createElement('button');
-  trigger.type='button';trigger.className='exercise-link';
-  trigger.textContent=inclineCell.textContent.trim();
-  trigger.setAttribute('aria-haspopup','dialog');
-  trigger.setAttribute('aria-controls','muscle-modal');
-  inclineCell.replaceChildren(trigger);
-  trigger.addEventListener('click',()=>muscleModal.showModal());
-  document.getElementById('muscle-close').addEventListener('click',()=>muscleModal.close());
-  muscleModal.addEventListener('click',e=>{
-    if(e.target===muscleModal){
-      const r=muscleModal.getBoundingClientRect();
-      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)muscleModal.close();
-    }
-  });
-  muscleModal.addEventListener('close',()=>trigger.focus());
+const figure=document.getElementById('muscle-figure');
+const svgNS='http://www.w3.org/2000/svg';
+function svgNode(tag,attrs,text){
+  const el=document.createElementNS(svgNS,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+  if(text!==undefined)el.textContent=text;
+  return el;
 }
+let activeTrigger=null;
+function showMuscles(map,trigger){
+  activeTrigger=trigger;
+  document.getElementById('muscle-title').textContent=map.title;
+  document.getElementById('muscle-cue').textContent=map.cue;
+  document.getElementById('muscle-source').href='https://pubmed.ncbi.nlm.nih.gov/'+map.source+'/';
+  figure.setAttribute('viewBox',map.view.join(' '));
+  figure.setAttribute('aria-label',map.title+' muscle illustration: '+map.muscles.map(m=>m[0]).join(', '));
+  const [x,y,width,height]=map.view;
+  const pose=poses[map.pose];
+  const defs=svgNode('defs',{});
+  const clip=svgNode('clipPath',{id:'muscle-crop'});
+  clip.append(svgNode('rect',{x,y,width,height}));defs.append(clip);
+  const group=svgNode('g',{'clip-path':'url(#muscle-crop)','stroke-linecap':'round','stroke-linejoin':'round'});
+  group.append(svgNode('image',{href:pose.href,width:pose.width,height:pose.height}));
+  const list=document.getElementById('muscle-key');
+  list.replaceChildren();
+  map.muscles.forEach(([name,description,primary,tx,ty,bx,by,mx,my],i)=>{
+    const n=i+1,color=primary?'#e5fa35':'#63d4df',scale=width/590;
+    const d='M'+tx+' '+ty+' L'+mx+' '+my+' L'+bx+' '+by;
+    group.append(svgNode('path',{d,fill:'none',stroke:'#172025','stroke-width':7*scale}));
+    group.append(svgNode('path',{d,fill:'none',stroke:color,'stroke-width':4*scale}));
+    group.append(svgNode('circle',{cx:tx,cy:ty,r:11*scale,fill:color,stroke:'#172025','stroke-width':3*scale}));
+    group.append(svgNode('circle',{cx:bx,cy:by,r:25*scale,fill:color,stroke:'#172025','stroke-width':3*scale}));
+    group.append(svgNode('text',{x:bx,y:by+10*scale,'text-anchor':'middle','font-family':'system-ui,sans-serif','font-size':29*scale,'font-weight':800,fill:'#172025'},n));
+    const row=document.createElement('div'),badge=document.createElement('span'),label=document.createElement('span'),bold=document.createElement('strong'),small=document.createElement('small');
+    badge.className='badge'+(primary?' primary':'');badge.textContent=n;bold.textContent=name;small.textContent=description;
+    label.append(bold,small);row.append(badge,label);list.append(row);
+  });
+  figure.replaceChildren(defs,group);
+  muscleModal.showModal();
+}
+const pushSection=document.getElementById('day-1')?.closest('section');
+for(const cell of pushSection?.querySelectorAll('td:first-child')??[]){
+  const originalName=cell.textContent.trim();
+  const map=muscleMaps[originalName.toLowerCase()];
+  if(!map)continue;
+  const trigger=document.createElement('button');
+  trigger.type='button';trigger.className='exercise-link';trigger.textContent=originalName;
+  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','muscle-modal');
+  cell.replaceChildren(trigger);
+  trigger.addEventListener('click',()=>showMuscles(map,trigger));
+}
+document.getElementById('muscle-close').addEventListener('click',()=>muscleModal.close());
+muscleModal.addEventListener('click',e=>{
+  if(e.target===muscleModal){
+    const r=muscleModal.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)muscleModal.close();
+  }
+});
+muscleModal.addEventListener('close',()=>activeTrigger?.focus());
 </script>
 </body>
 </html>
