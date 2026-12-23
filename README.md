@@ -22,14 +22,14 @@ Five-day Push / Pull / Legs / Upper / Lower rotation, prioritising upper chest, 
 |---|---:|---|---:|
 | Incline barbell press | 3 × 6–8 | 80 kg; trial 82.5 kg if recovered and previous 8/8/8 was clean | 3 min |
 | Machine chest press | 2 × 10–15 | 50 kg reference on comparable machine; reduce if needed | 2 min |
-| Cable + DB lateral raise | 2 cable + 1 DB × 12–15/arm | Cable: calibrate for strict reps; DB: 10 kg/hand | 60–90 s |
+| DB lateral raise | 3 × 12–15 | 10 kg/hand; reduce if strict reps are not possible | 60–90 s |
 | Pec deck | 2 × 12–15 | 41–50 kg reference; calibrate on current stack | 90 s |
 | Overhead cable triceps extension | 3 × 10–15 | 29 kg reference; recalibrate if pulley differs | 90 s |
 
 **Warm-up:** Incline press 20 × 12, 40 × 8, 60 × 5, 70 × 3 kg/reps; adjust if needed before work sets.
 
 - Incline: target controlled reps without grinding; use a timer for the 3-minute rests.
-- Lateral raises: complete two cable sets per arm, then one DB set; no swinging, 1–2 RIR. If one is unavailable, use the other for all three sets. Pec deck: controlled stretch.
+- Lateral raises: dumbbells are the default on Push; no swinging, 1–2 RIR. Substitute three cable sets only if dumbbells are unavailable; do not combine both. Cable laterals are prioritised on Upper day. Pec deck: controlled stretch.
 - Overhead extensions replace pushdowns on Push; pushdowns remain on Upper.
 
 ## Day 2 — Pull (width and biceps)
