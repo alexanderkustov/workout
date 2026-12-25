@@ -101,7 +101,7 @@ nav a:hover{border-color:var(--accent)}
     <svg class="muscle-figure" id="muscle-figure" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
     <video class="motion-video" id="motion-video" controls loop playsinline muted preload="none" hidden aria-label="Animated exercise demonstration"></video>
     <button type="button" class="motion-toggle" id="motion-toggle" aria-controls="motion-video" aria-expanded="false" hidden>▶ Show movement</button>
-    <p class="motion-note" id="motion-note" hidden>Illustrated motion guide · controlled range of motion. Use a rack and safeties for actual barbell training.</p>
+    <p class="motion-note" id="motion-note" hidden>Illustrated motion guide · controlled range of motion.</p>
     <div class="muscle-key" id="muscle-key"></div>
     <p class="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
     <p class="muscle-note">Markers show approximate muscle locations, not measured activation percentages. Anatomy illustrations are approximate; motion guides are simplified demonstrations. <a id="muscle-source" target="_blank" rel="noopener">Exercise reference</a></p>
@@ -268,7 +268,8 @@ const muscleMaps={
     ],
     "cue": "Keep the shoulder blades supported and lower the bar under control.",
     "source": "33049982",
-    "motion": "assets/incline-press.mp4"
+    "motion": "assets/incline-press.mp4",
+    "motionNote": "Illustrated motion guide · use a rack and safeties for actual barbell training."
   },
   "machine chest press": {
     "title": "Machine chest press",
@@ -695,9 +696,228 @@ const muscleMaps={
     ],
     "cue": "Maintain a thumbs-up grip, elbows close to your torso and no body swing.",
     "source": "36976950"
+  },
+
+  "incline leg press": {
+    "title": "Incline leg press",
+    "pose": "quad",
+    "view": [
+      0,
+      0,
+      512,
+      485
+    ],
+    "muscles": [
+      [
+        "Quads",
+        "Primary · knee extension (vastus muscles)",
+        true,
+        240,
+        244,
+        108,
+        63,
+        162,
+        119
+      ],
+      [
+        "Glutes",
+        "Primary · hip extension (under shorts)",
+        true,
+        230,
+        317,
+        91,
+        392,
+        153,
+        363
+      ]
+    ],
+    "cue": "Set safeties; keep your pelvis against the pad, heels planted and knees tracking toes. Stop before the lower back rounds.",
+    "source": "41630124"
+  },
+  "v-squat": {
+    "title": "V-squat",
+    "pose": "quad",
+    "view": [
+      515,
+      0,
+      500,
+      490
+    ],
+    "muscles": [
+      [
+        "Quads",
+        "Primary · knee extension (related squat evidence)",
+        true,
+        737,
+        268,
+        582,
+        116,
+        638,
+        177
+      ],
+      [
+        "Glutes",
+        "Primary · hip extension (under shorts)",
+        true,
+        681,
+        267,
+        549,
+        363,
+        602,
+        321
+      ]
+    ],
+    "cue": "Keep your feet flat and shoulders under the pads; sit down with knees tracking toes. Set the machine stops; do not force depth.",
+    "source": "41379528"
+  },
+  "leg extension": {
+    "title": "Leg extension",
+    "pose": "quad",
+    "view": [
+      1040,
+      0,
+      496,
+      485
+    ],
+    "muscles": [
+      [
+        "Quadriceps",
+        "Primary · rectus femoris and vasti",
+        true,
+        1255,
+        270,
+        1474,
+        145,
+        1401,
+        214
+      ]
+    ],
+    "cue": "Align the knee with the machine pivot, keep hips against the seat, and extend without kicking. Lower slowly.",
+    "source": "41630124"
+  },
+  "seated leg curl": {
+    "title": "Seated leg curl",
+    "pose": "quad",
+    "view": [
+      0,
+      515,
+      480,
+      509
+    ],
+    "muscles": [
+      [
+        "Hamstrings",
+        "Primary · back of thigh (partly hidden by seat)",
+        true,
+        270,
+        808,
+        431,
+        732,
+        370,
+        768
+      ],
+      [
+        "Gastrocnemius",
+        "Assisting · knee flexion",
+        false,
+        225,
+        870,
+        407,
+        903,
+        317,
+        886
+      ]
+    ],
+    "cue": "Align your knees with the pivot, secure the thigh pad and curl the heels down and back. Avoid lifting your hips.",
+    "source": "33009197"
+  },
+  "supported single-leg standing calf raise": {
+    "title": "Supported single-leg standing calf raise",
+    "motion": "assets/calf-raise.mp4",
+    "motionNote": "Illustrated motion guide · keep the forefoot supported on a stable step, knee nearly straight, and use light hand support.",
+    "pose": "quad",
+    "view": [
+      524,
+      508,
+      460,
+      516
+    ],
+    "muscles": [
+      [
+        "Gastrocnemius",
+        "Primary · superficial calf muscle",
+        true,
+        758,
+        841,
+        920,
+        764,
+        865,
+        802
+      ],
+      [
+        "Soleus",
+        "Primary · deeper calf muscle",
+        true,
+        746,
+        876,
+        584,
+        884,
+        644,
+        880
+      ]
+    ],
+    "cue": "With light hand support, stand on one forefoot on a stable step. Lower heel under control, then rise smoothly without bouncing. Keep the knee nearly straight.",
+    "source": "38156065"
+  },
+  "plank": {
+    "title": "Forearm plank",
+    "pose": "quad",
+    "view": [
+      1008,
+      590,
+      528,
+      388
+    ],
+    "muscles": [
+      [
+        "Abdominals",
+        "Primary · anti-extension bracing (under shirt)",
+        true,
+        1309,
+        795,
+        1287,
+        634,
+        1296,
+        707
+      ],
+      [
+        "Obliques",
+        "Primary · trunk bracing",
+        true,
+        1279,
+        781,
+        1140,
+        680,
+        1220,
+        733
+      ],
+      [
+        "Glutes",
+        "Assisting · maintain hip alignment",
+        false,
+        1208,
+        780,
+        1150,
+        944,
+        1176,
+        874
+      ]
+    ],
+    "cue": "Elbows under shoulders, ribs down and glutes lightly braced. Keep head, hips and heels aligned; stop before hips sag.",
+    "sourceUrl": "https://www.nasm.org/resource-center/exercise-library/plank"
   }
 };
-const poses={original:{href:'assets/figure.png',width:1122,height:1402},sheet:{href:'assets/push-poses.png',width:1774,height:887},pull:{href:'assets/pull-poses.png',width:1536,height:1024}};
+const poses={original:{href:'assets/figure.png',width:1122,height:1402},sheet:{href:'assets/push-poses.png',width:1774,height:887},pull:{href:'assets/pull-poses.png',width:1536,height:1024},quad:{href:'assets/quad-poses.webp',width:1536,height:1024}};
 const muscleModal=document.getElementById('muscle-modal');
 const figure=document.getElementById('muscle-figure');
 const svgNS='http://www.w3.org/2000/svg';
@@ -717,7 +937,7 @@ function resetMotion(){
   motionToggle.textContent='▶ Show movement';motionToggle.setAttribute('aria-expanded','false');
 }
 function showMuscles(map,trigger){
-  resetMotion();currentMotion=map.motion||null;motionToggle.hidden=!currentMotion;
+  resetMotion();currentMotion=map.motion||null;motionToggle.hidden=!currentMotion;motionNote.textContent=map.motionNote||'Illustrated motion guide · controlled range of motion.';
   activeTrigger=trigger;
   document.getElementById('muscle-title').textContent=map.title;
   document.getElementById('muscle-cue').textContent=map.cue;
@@ -750,13 +970,19 @@ function showMuscles(map,trigger){
 }
 for(const cell of document.querySelectorAll('.day td:first-child')){
   const originalName=cell.textContent.trim();
-  const map=muscleMaps[originalName.toLowerCase()];
-  if(!map)continue;
-  const trigger=document.createElement('button');
-  trigger.type='button';trigger.className='exercise-link';trigger.textContent=originalName;
-  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','muscle-modal');
-  cell.replaceChildren(trigger);
-  trigger.addEventListener('click',()=>showMuscles(map,trigger));
+  // Keep alternative exercises independently tappable; the canonical row still prescribes OR.
+  const options=originalName.toLowerCase()==='incline leg press or v-squat'?originalName.split(/\s+OR\s+/i):[originalName];
+  if(!options.every(name=>muscleMaps[name.toLowerCase()]))continue;
+  cell.replaceChildren();
+  options.forEach((name,i)=>{
+    if(i)cell.append(document.createTextNode(' OR '));
+    const map=muscleMaps[name.toLowerCase()];
+    const trigger=document.createElement('button');
+    trigger.type='button';trigger.className='exercise-link';trigger.textContent=name;
+    trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','muscle-modal');
+    cell.append(trigger);
+    trigger.addEventListener('click',()=>showMuscles(map,trigger));
+  });
 }
 document.getElementById('muscle-close').addEventListener('click',()=>muscleModal.close());
 muscleModal.addEventListener('click',e=>{
