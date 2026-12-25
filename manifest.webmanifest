@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Classic Physique Workout",
+  "short_name": "Workout",
+  "description": "Your five-day classic physique training plan, exercise guides and movement demos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#141619",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
