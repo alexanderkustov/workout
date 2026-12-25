@@ -98,6 +98,15 @@ nav a:hover{border-color:var(--accent)}
 @media(max-width:650px){.top{gap:7px}.brand{gap:5px;font-size:.69rem;letter-spacing:.07em}.top-actions{gap:9px}.install-app{min-height:36px;font-size:.74rem;padding:8px 9px}.install-help,.offline-notice{margin:0 14px 10px}}
 @media(display-mode:standalone){.install-app,.install-help{display:none!important}}
 @media print{.install-app,.install-help,.offline-notice{display:none!important}}
+/* Typography polish: preserve the existing palette, typeface and day layout. */
+.day td:nth-child(n+2){font-variant-numeric:lining-nums tabular-nums}
+.day td:first-child,.exercise-link{overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
+.exercise-link{max-width:100%;white-space:normal}
+.notes p,.notes ul,.load-notes ul{max-width:65ch}
+.notes li,.load-notes li{line-height:1.6}
+.notes li+li,.load-notes li+li{margin-top:.55rem}
+.notes p{margin-block:.75em}
+.load-notes ul{margin-block:8px 4px}
 </style>
 </head>
 <body>
