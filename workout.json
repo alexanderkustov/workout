@@ -1,0 +1,50 @@
+---
+layout: null
+---
+{%- capture plan -%}{% include_relative README.md %}{%- endcapture -%}
+{%- capture newline %}
+{% endcapture -%}
+{%- assign sections = plan | split: "## Day " -%}
+{
+"schema_version":1,
+"source":"https://github.com/alexanderkustov/workout/blob/main/README.md",
+"plan_type":"rotation, not calendar or completed workout log",
+"training_rules_markdown":{{ sections.first | strip | jsonify }},
+"days":[
+{%- for section in sections offset:1 -%}
+  {%- assign body = section | split: "## Progression review" | first -%}
+  {%- assign lines = body | split: newline -%}
+  {%- assign heading = lines.first | strip -%}
+  {%- capture guidance -%}
+    {%- for line in lines offset:1 -%}
+      {%- assign trimmed = line | strip -%}
+      {%- assign start = trimmed | slice: 0,1 -%}
+      {%- unless start == "|" -%}
+        {%- unless trimmed == "" -%}{{ trimmed }}{{ newline }}{%- endunless -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- unless forloop.first -%},{%- endunless -%}
+  {"day":{{ forloop.index }},"title":{{ heading | prepend: "Day " | jsonify }},
+   "url":{{ "https://alexanderkustov.github.io/workout/#day-" | append: forloop.index | jsonify }},
+   "exercises":[
+   {%- assign emitted = false -%}
+   {%- for line in lines -%}
+     {%- assign trimmed = line | strip -%}
+     {%- assign start = trimmed | slice: 0,1 -%}
+     {%- if start == "|" -%}
+       {%- assign cells = trimmed | split: "|" -%}
+       {%- assign name = cells[1] | strip -%}
+       {%- assign prefix = name | slice: 0,3 -%}
+       {%- if cells[4] and name != "Exercise" and prefix != "---" -%}
+         {%- if emitted -%},{%- endif -%}
+         {"exercise":{{ name | jsonify }},"sets_reps":{{ cells[2] | strip | jsonify }},"load_progression":{{ cells[3] | strip | jsonify }},"rest":{{ cells[4] | strip | jsonify }},"optional":{% if name contains "(optional)" %}true{% else %}false{% endif %}}
+         {%- assign emitted = true -%}
+       {%- endif -%}
+     {%- endif -%}
+   {%- endfor -%}
+   ],"guidance_markdown":{{ guidance | strip | jsonify }}}
+{%- endfor -%}
+],
+"progression_review_markdown":{{ plan | split: "## Progression review" | last | strip | jsonify }}
+}

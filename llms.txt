@@ -1,0 +1,13 @@
+# Classic Physique Training Plan
+
+> Five-session rotating workout plan. Rest days pause the rotation. Reference loads are equipment-specific, not logged results or universal prescriptions.
+
+All machine-readable content is publicly available routine information, generated from the same README used by the human-facing website.
+
+## Workout data
+
+- [Full plan, plain Markdown](https://alexanderkustov.github.io/workout/llms-full.txt): all five days, loads, sets, reps, rest, warm-ups, progression and recovery rules.
+- [Structured workout data](https://alexanderkustov.github.io/workout/workout.json): equivalent plan grouped by day and exercise.
+- [Human-facing workout app](https://alexanderkustov.github.io/workout/): existing interface and exercise illustrations.
+
+The order is a rotation, not a calendar schedule. Do not infer completion, today's session, or actual performance from these files.
