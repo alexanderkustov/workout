@@ -17,6 +17,10 @@ input[type=range]{accent-color:#e5fa35;min-width:50px;flex:1}
 label{color:#aeb5c1;font-size:.75rem;font-weight:600;white-space:nowrap}.scrub{display:flex;gap:8px;align-items:center}.scrub output{font-size:.73rem;font-variant-numeric:tabular-nums;min-width:4.4ch;text-align:right}
 small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color:#f3f5f7}a{color:#e5fa35;text-underline-offset:2px}
 #status{margin:4px 0;color:#aeb5c1;font-size:.75rem}#status[data-error=true]{color:#ffb6a8}
+.viewer-footer{border-top:1px solid #30343c;margin-top:10px;padding-top:5px;color:#aeb5c1;font-size:.68rem}
+.viewer-footer summary{cursor:pointer;width:fit-content;min-height:25px;display:list-item;padding:4px 0;line-height:1.4}
+.viewer-footer summary:focus-visible{outline:2px solid #e5fa35;outline-offset:2px}
+.viewer-footer p{margin:4px 0}
 </style>
 </head><body><main class="viewer">
 <div class="eyebrow">3D form study · prototype</div><h1>Incline barbell press</h1>
@@ -29,5 +33,6 @@ small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color
 <div class="scrub"><label for="time">Frame</label><input type="range" id="time" min="0" max="107" value="0" disabled><output id="frame">1 / 108</output></div>
 <div class="controls" aria-label="Camera angle"><button data-angle="0" aria-pressed="false">Front</button><button data-angle="0.8" aria-pressed="true">3/4</button><button data-angle="1.571" aria-pressed="false">Side</button><button id="equipment" aria-pressed="true">Rack &amp; plates</button><label for="rotate">Rotate</label><input id="rotate" type="range" min="-180" max="180" value="46" aria-label="Rotate camera"></div>
 <p class="note" id="form-note"><strong>Controlled example:</strong> lower under control with the forearms beneath the bar, then press without bouncing.</p>
-<p class="note">Schematic model using <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener noreferrer">TalktoFit</a> procedural motion data (MIT). Not motion capture or an exact body/equipment model. <a href="./LICENSE-TalktoFit.txt" target="_blank" rel="noopener">Licence</a></p>
+<p class="note">Schematic demonstration, not motion capture.</p>
+<footer class="viewer-footer"><details><summary>Credits &amp; licence</summary><p>Motion data derived from <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener noreferrer">TalktoFit 3D Exercises</a> (© 2026 Mustafa Cihat Aykaş, MIT). <a href="./LICENSE-TalktoFit.txt" target="_blank" rel="noopener">Full MIT licence</a> · <a href="./NOTICE.md" target="_blank" rel="noopener">Source notes</a>.</p></details></footer>
 </main><script src="./viewer.js" defer></script></body></html>
