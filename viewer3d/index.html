@@ -21,9 +21,11 @@ small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color
 .viewer-footer summary{cursor:pointer;width:fit-content;min-height:25px;display:list-item;padding:4px 0;line-height:1.4}
 .viewer-footer summary:focus-visible{outline:2px solid #e5fa35;outline-offset:2px}
 .viewer-footer p{margin:4px 0}
+[hidden]{display:none!important}.exercise-picker{display:flex;align-items:center;gap:8px;margin:6px 0 8px}.exercise-picker select{flex:1;min-width:0}
 </style>
 </head><body><main class="viewer">
-<div class="eyebrow">3D form study · prototype</div><h1 id="exercise-title">Incline barbell press</h1>
+<div class="eyebrow">3D form study · prototype</div><h1 id="exercise-title">3D form study</h1>
+<div class="exercise-picker" id="exercise-picker" hidden><label for="exercise-select">Exercise</label><select id="exercise-select"><option value="">Incline barbell press (Push)</option><option value="incline-db-press">Incline dumbbell press</option><option value="hammer-strength-row">Hammer Strength seated row</option><option value="t-bar-row">T-bar row (chest-supported)</option><option value="lat-pulldown">Lat pulldown (neutral grip)</option><option value="cable-lateral">Single-arm cable lateral raise</option><option value="db-lateral">Dumbbell lateral raise</option><option value="reverse-pec-deck">Reverse pec deck</option><option value="cable-rear-delt">Cable rear-delt raise (two-arm crossover)</option><option value="cable-curl">Cable curl</option><option value="triceps-pushdown">Triceps pushdown</option></select></div>
 <div class="stage"><canvas id="stage" role="img" aria-label="Rotatable stylized 3D exercise model"></canvas><span class="hint">Drag to rotate</span></div>
 <p id="status" role="status">Loading motion data…</p>
 <div class="controls" aria-label="Playback">
@@ -35,4 +37,4 @@ small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color
 <p class="note" id="form-note"><strong>Controlled example:</strong> lower under control with the forearms beneath the bar, then press without bouncing.</p>
 <p class="note">Schematic demonstration, not motion capture.</p>
 <footer class="viewer-footer"><details><summary>Credits &amp; licence</summary><p>Motion data derived from <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener noreferrer">TalktoFit 3D Exercises</a> (© 2026 Mustafa Cihat Aykaş, MIT). <a href="./LICENSE-TalktoFit.txt" target="_blank" rel="noopener">Full MIT licence</a> · <a href="./NOTICE.md" target="_blank" rel="noopener">Source notes</a>.</p></details></footer>
-</main><script src="./viewer.js" defer></script></body></html>
+</main><script src="./viewer.js?v=upper-2" defer></script></body></html>
