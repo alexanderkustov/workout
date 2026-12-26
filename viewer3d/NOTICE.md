@@ -1,0 +1,6 @@
+# 3D incline press form study (prototype)
+
+The stylized 3D mannequin, equipment approximations and Canvas renderer are local workout-app code. Joint paths, hand/bar positions and timing in `poses.json` are derived from the male incline barbell press clip in [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises/tree/f28f0b3bc43bdb826dd366a48aceba1b00261d), specifically `data/clips/barbell-incline-bench-press-male.bin`, rest joint centers from `motions/body.py` and `motions/rig.py`, and clip layout from `docs/FORMAT.md`. Original motion data copyright (c) 2026 Mustafa Cihat Aykaş; MIT license supplied in LICENSE-TalktoFit.txt. No upstream body mesh, skin, gym3d mesh, player code, name/logo asset or external runtime is bundled. The correct and two comparison paths are procedural examples, not measurements of human technique or muscle activation. The existing canonical workout plan and comic illustration remain unaffected. No network requests to upstream are made by the viewer; only the optional attribution link leads there.
+
+Local viewer renders perspective-independent orthographic 3D geometry from the joint positions projected into a 2D canvas; it needs no WebGL. Rotation, playback, frame seeking and comparison work on the single exercise. It starts paused and is unloaded when dismissed.
+

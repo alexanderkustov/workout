@@ -107,6 +107,8 @@ nav a:hover{border-color:var(--accent)}
 .notes li+li,.load-notes li+li{margin-top:.55rem}
 .notes p{margin-block:.75em}
 .load-notes ul{margin-block:8px 4px}
+.viewer3d-panel iframe{display:block;width:100%;height:clamp(420px,69dvh,540px);border:1px solid var(--line);border-radius:10px;background:#171a1f}
+.viewer3d-panel .motion-note{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -129,6 +131,8 @@ nav a:hover{border-color:var(--accent)}
     <video class="motion-video" id="motion-video" controls loop playsinline muted preload="none" hidden aria-label="Animated exercise demonstration"></video>
     <button type="button" class="motion-toggle" id="motion-toggle" aria-controls="motion-video" aria-expanded="false" hidden>▶ Show movement</button>
     <p class="motion-note" id="motion-note" hidden>Illustrated motion guide · controlled range of motion.</p>
+    <button type="button" class="motion-toggle" id="viewer3d-toggle" aria-controls="viewer3d-panel" aria-expanded="false" hidden>◇ Show 3D form study (beta)</button>
+    <div class="viewer3d-panel" id="viewer3d-panel" hidden><div id="viewer3d-container"></div><p class="motion-note">Optional rotatable schematic. Needs an online connection for the first load. <a id="viewer3d-full" target="_blank" rel="noopener">Open full viewer</a></p></div>
     <div class="muscle-key" id="muscle-key"></div>
     <p class="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
     <p class="muscle-note">Markers show approximate muscle locations, not measured activation percentages. Anatomy illustrations are approximate; motion guides are simplified demonstrations. <a id="muscle-source" target="_blank" rel="noopener">Exercise reference</a></p>
@@ -338,6 +342,7 @@ const muscleMaps={
     "cue": "Keep the shoulder blades supported and lower the bar under control.",
     "source": "33049982",
     "motion": "assets/incline-press.mp4",
+    "viewer3d": "viewer3d/index.html",
     "motionNote": "Illustrated motion guide · use a rack and safeties for actual barbell training."
   },
   "machine chest press": {
@@ -1401,12 +1406,20 @@ const motionVideo=document.getElementById('motion-video');
 const motionToggle=document.getElementById('motion-toggle');
 const motionNote=document.getElementById('motion-note');
 let currentMotion=null;
+let currentViewer3d=null;
+const viewer3dToggle=document.getElementById('viewer3d-toggle');
+const viewer3dPanel=document.getElementById('viewer3d-panel');
+const viewer3dContainer=document.getElementById('viewer3d-container');
+function resetViewer3d(){
+  viewer3dContainer.replaceChildren();viewer3dPanel.hidden=true;figure.hidden=false;
+  viewer3dToggle.textContent='◇ Show 3D form study (beta)';viewer3dToggle.setAttribute('aria-expanded','false');
+}
 function resetMotion(){
   motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load();motionVideo.hidden=true;motionNote.hidden=true;figure.hidden=false;
   motionToggle.textContent='▶ Show movement';motionToggle.setAttribute('aria-expanded','false');
 }
 function showMuscles(map,trigger){
-  resetMotion();currentMotion=map.motion||null;motionToggle.hidden=!currentMotion;motionNote.textContent=map.motionNote||'Illustrated motion guide · controlled range of motion.';
+  resetMotion();resetViewer3d();currentMotion=map.motion||null;currentViewer3d=map.viewer3d||null;viewer3dToggle.hidden=!currentViewer3d;motionToggle.hidden=!currentMotion;motionNote.textContent=map.motionNote||'Illustrated motion guide · controlled range of motion.';
   activeTrigger=trigger;
   document.getElementById('muscle-title').textContent=map.title;
   document.getElementById('muscle-cue').textContent=map.cue;
@@ -1464,11 +1477,19 @@ muscleModal.addEventListener('click',e=>{
 motionToggle.addEventListener('click',()=>{
   if(!currentMotion)return;
   if(!motionVideo.hidden){resetMotion();return;}
-  motionVideo.src=currentMotion;motionVideo.hidden=false;motionNote.hidden=false;figure.hidden=true;
+  resetViewer3d();motionVideo.src=currentMotion;motionVideo.hidden=false;motionNote.hidden=false;figure.hidden=true;
   motionToggle.textContent='Show muscle map';motionToggle.setAttribute('aria-expanded','true');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)motionVideo.play().catch(()=>{});
 });
-muscleModal.addEventListener('close',()=>{resetMotion();currentMotion=null;motionToggle.hidden=true;activeTrigger?.focus();});
+viewer3dToggle.addEventListener('click',()=>{
+  if(!currentViewer3d)return;
+  if(!viewer3dPanel.hidden){resetViewer3d();return;}
+  resetMotion();figure.hidden=true;viewer3dPanel.hidden=false;
+  const frame=document.createElement('iframe');frame.title='Interactive 3D incline press form study';frame.src=currentViewer3d;
+  viewer3dContainer.replaceChildren(frame);document.getElementById('viewer3d-full').href=currentViewer3d;
+  viewer3dToggle.textContent='Return to muscle map';viewer3dToggle.setAttribute('aria-expanded','true');
+});
+muscleModal.addEventListener('close',()=>{resetMotion();resetViewer3d();currentMotion=null;currentViewer3d=null;motionToggle.hidden=true;viewer3dToggle.hidden=true;activeTrigger?.focus();});
 </script>
 </body>
 </html>
