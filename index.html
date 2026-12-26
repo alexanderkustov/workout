@@ -1411,11 +1411,11 @@ const viewer3dToggle=document.getElementById('viewer3d-toggle');
 const viewer3dPanel=document.getElementById('viewer3d-panel');
 const viewer3dContainer=document.getElementById('viewer3d-container');
 function resetViewer3d(){
-  viewer3dContainer.replaceChildren();viewer3dPanel.hidden=true;figure.hidden=false;
+  viewer3dContainer.replaceChildren();viewer3dPanel.hidden=true;figure.toggleAttribute('hidden',false);
   viewer3dToggle.textContent='◇ Show 3D form study (beta)';viewer3dToggle.setAttribute('aria-expanded','false');
 }
 function resetMotion(){
-  motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load();motionVideo.hidden=true;motionNote.hidden=true;figure.hidden=false;
+  motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load();motionVideo.hidden=true;motionNote.hidden=true;figure.toggleAttribute('hidden',false);
   motionToggle.textContent='▶ Show movement';motionToggle.setAttribute('aria-expanded','false');
 }
 function showMuscles(map,trigger){
@@ -1477,14 +1477,14 @@ muscleModal.addEventListener('click',e=>{
 motionToggle.addEventListener('click',()=>{
   if(!currentMotion)return;
   if(!motionVideo.hidden){resetMotion();return;}
-  resetViewer3d();motionVideo.src=currentMotion;motionVideo.hidden=false;motionNote.hidden=false;figure.hidden=true;
+  resetViewer3d();motionVideo.src=currentMotion;motionVideo.hidden=false;motionNote.hidden=false;figure.toggleAttribute('hidden',true);
   motionToggle.textContent='Show muscle map';motionToggle.setAttribute('aria-expanded','true');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)motionVideo.play().catch(()=>{});
 });
 viewer3dToggle.addEventListener('click',()=>{
   if(!currentViewer3d)return;
   if(!viewer3dPanel.hidden){resetViewer3d();return;}
-  resetMotion();figure.hidden=true;viewer3dPanel.hidden=false;
+  resetMotion();figure.toggleAttribute('hidden',true);viewer3dPanel.hidden=false;
   const frame=document.createElement('iframe');frame.title='Interactive 3D incline press form study';frame.src=currentViewer3d;
   viewer3dContainer.replaceChildren(frame);document.getElementById('viewer3d-full').href=currentViewer3d;
   viewer3dToggle.textContent='Return to muscle map';viewer3dToggle.setAttribute('aria-expanded','true');
