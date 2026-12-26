@@ -46,7 +46,12 @@ nav a:hover{border-color:var(--accent)}
 @media(max-width:650px){nav{gap:5px}nav a{font-size:.79rem;padding:8px 3px}.enhanced main{padding-top:5px}.enhanced .day{margin-top:10px}.notes{margin-top:12px}}
 
 .exercise-link{font:inherit;color:var(--accent);font-weight:750;border:0;background:none;text-align:left;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.22em}
-.exercise-link::after{content:"  ↗";font-size:.75em;text-decoration:none;display:inline-block}
+.exercise-alternates{margin-top:4px;font-size:.76rem;font-weight:400;color:var(--muted);line-height:1.45}
+.exercise-alternates summary{cursor:pointer;color:var(--muted);font-weight:550;width:fit-content}
+.exercise-alternates summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.exercise-alternates .alternate-choice{margin:7px 0 3px;padding-left:9px;border-left:2px solid var(--line)}
+.exercise-alternates .alternate-spec{display:block;margin-top:2px;color:var(--muted)}
+.exercise-alternates .exercise-link{font-weight:650}
 .exercise-link:focus-visible,.modal-close:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .muscle-dialog{border:1px solid #414550;background:var(--panel);color:var(--text);border-radius:17px;width:min(94vw,480px);padding:0;max-height:92dvh;overflow:auto;box-shadow:0 20px 70px #0009}
 .muscle-dialog::backdrop{background:#000b}
@@ -113,7 +118,7 @@ nav a:hover{border-color:var(--accent)}
 </head>
 <body>
 <header>
-<div class="shell top"><div class="brand"><span class="mark" aria-hidden="true"></span> Classic physique</div><div class="top-actions"><button type="button" class="install-app" id="install-app" aria-controls="install-help" aria-expanded="false" hidden>＋ Install app</button><a class="repo" href="https://github.com/alexanderkustov/workout">GitHub ↗</a></div></div>
+<div class="shell top"><div class="brand"><span class="mark" aria-hidden="true"></span> Classic physique</div><div class="top-actions"><button type="button" class="install-app" id="install-app" aria-controls="install-help" aria-expanded="false" hidden>＋ Install app</button><a class="repo" href="https://github.com/alexanderkustov/workout">GitHub</a></div></div>
 <div class="shell install-help" id="install-help" hidden><strong>Add Workout to your home screen</strong><br>On Android, open this page in Chrome, tap ⋮ → <strong>Add to Home screen</strong> (or <strong>Install app</strong>), then confirm. If you opened it inside another app, use its Open in browser option.</div>
 <div class="shell offline-notice" id="offline-notice" hidden>Saved copy · reconnect and refresh for the latest routine.</div>
 <nav class="shell" id="day-nav" aria-label="Training days"></nav>
@@ -244,9 +249,28 @@ if(days.size){
 }
 
 
-/* The README remains canonical; compact values are derived from its rendered cells. */
+/* The README remains canonical; display the first listed exercise as primary.
+   Alternatives replace that slot, never add a separate working set. */
+const exerciseRows=new WeakMap();
+function exercisePresentation(name,reps,load,rest){
+  let names=name.split(/\s+OR\s+/i);
+  let primaryLoad=load,alternateLoad=load,primaryReps=reps,alternateReps=reps;
+  if(/^Leg curl \(kneeling, seated or lying\)$/i.test(name)){
+    names=['Kneeling leg curl','Seated leg curl','Lying leg curl'];
+    alternateLoad='Calibrate on the alternate machine for the prescribed reps; do not compare pin readings across machines.';
+  }
+  if(names.length>1){
+    // The canonical rows with distinct machines label their separate prescriptions.
+    const loads=load.match(/^(.*?);\s*(V-squat|T-bar|[Pp]ull-ups|[Dd]umbbell|[Dd][Bb]|[Cc]able|[Rr]everse pec deck):\s*(.+)$/i);
+    if(loads){primaryLoad=loads[1].replace(/^(?:Leg press|Hammer Strength):\s*/i,'');alternateLoad=loads[3];}
+    const ranges=reps.match(/^(.+?)\s+\([^)]*\)\s+or\s+(.+?)\s+\([^)]*\)$/i);
+    if(ranges){primaryReps=ranges[1];alternateReps=ranges[2];}
+  }
+  return {primary:names[0],primaryLoad,primaryReps,alternates:names.slice(1).map(name=>({name:name[0].toUpperCase()+name.slice(1),load:alternateLoad,reps:alternateReps,rest}))};
+}
 function shortLoad(value,name=''){
   if(/\bOR\b/i.test(name)&&!/^calibrate\b/i.test(value))return /\bDB\s+reverse\s+lunge\b/i.test(name)?'By exercise*':'By machine*';
+  if(/^Kneeling leg curl$/i.test(name))return "Calibrate*";
   if(/\bLeg curl \(kneeling, seated or lying\)/i.test(name)||/\bdual-pulley\b.*\boriginal stack\b/i.test(value))return 'By machine*';
   if(/^bodyweight\b/i.test(value))return "BW";
   if(/^calibrate\b/i.test(value))return "Calibrate";
@@ -281,15 +305,18 @@ for(const {box} of days.values()){
   for(const row of table.querySelectorAll("tbody tr")){
     const cells=row.querySelectorAll("td");
     if(cells.length!==4)continue;
-    const name=cells[0].textContent.trim(),load=cells[2].textContent.trim(),rest=cells[3].textContent.trim();
-    for(const [cell,original,short,kind] of [[cells[2],load,shortLoad(load,name),"load"],[cells[3],rest,shortRest(rest),"rest"]]){
+    const name=cells[0].textContent.trim(),reps=cells[1].textContent.trim(),load=cells[2].textContent.trim(),rest=cells[3].textContent.trim();
+    const display=exercisePresentation(name,reps,load,rest);
+    exerciseRows.set(cells[0],display);
+    cells[1].textContent=display.primaryReps;
+    for(const [cell,original,short,kind] of [[cells[2],display.primaryLoad,shortLoad(display.primaryLoad,display.primary),"load"],[cells[3],rest,shortRest(rest),"rest"]]){
       const full=document.createElement("span"),compact=document.createElement("span");
       full.className="full-"+kind;compact.className="compact-"+kind;full.textContent=original;compact.textContent=short;compact.title=original;
       compact.setAttribute("aria-label",original);
       cell.replaceChildren(full,compact);
     }
-    const li=document.createElement("li"),b=document.createElement("strong");b.textContent=name+": ";
-    li.append(b,document.createTextNode(load+" · Rest: "+rest));noteList.append(li);
+    const li=document.createElement("li"),b=document.createElement("strong");b.textContent=display.primary+": ";
+    li.append(b,document.createTextNode(display.primaryLoad+" · Rest: "+rest));noteList.append(li);
   }
   table.after(loadNotes);
 }
@@ -1460,22 +1487,33 @@ function showMuscles(map,trigger){
   figure.replaceChildren(defs,group);
   muscleModal.showModal();
 }
+function exerciseName(name){
+  const map=muscleMaps[name.toLowerCase()];
+  if(!map)return document.createTextNode(name);
+  const trigger=document.createElement('button');
+  trigger.type='button';trigger.className='exercise-link';trigger.textContent=name;
+  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','muscle-modal');
+  trigger.addEventListener('click',()=>showMuscles(map,trigger));
+  return trigger;
+}
 for(const cell of document.querySelectorAll('.day td:first-child')){
-  const originalName=cell.textContent.trim();
-  // Keep alternative exercises independently tappable; the canonical row still prescribes OR.
-  const options=originalName.split(/\s+OR\s+/i);
-  if(!options.some(name=>muscleMaps[name.toLowerCase()]))continue;
-  cell.replaceChildren();
-  options.forEach((name,i)=>{
-    if(i)cell.append(document.createTextNode(' OR '));
-    const map=muscleMaps[name.toLowerCase()];
-    if(!map){cell.append(document.createTextNode(name));return;}
-    const trigger=document.createElement('button');
-    trigger.type='button';trigger.className='exercise-link';trigger.textContent=name;
-    trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','muscle-modal');
-    cell.append(trigger);
-    trigger.addEventListener('click',()=>showMuscles(map,trigger));
-  });
+  const display=exerciseRows.get(cell);
+  if(!display)continue;
+  cell.replaceChildren(exerciseName(display.primary));
+  if(!display.alternates.length)continue;
+  const details=document.createElement('details');
+  details.className='exercise-alternates';
+  const summary=document.createElement('summary');
+  summary.textContent='Alternate exercise suggestion'+(display.alternates.length>1?'s':'');
+  details.append(summary);
+  for(const alt of display.alternates){
+    const choice=document.createElement('div'),spec=document.createElement('span');
+    choice.className='alternate-choice';spec.className='alternate-spec';
+    spec.textContent=alt.reps+' · '+alt.load+' · Rest: '+alt.rest;
+    choice.append(exerciseName(alt.name),spec);
+    details.append(choice);
+  }
+  cell.append(details);
 }
 document.getElementById('muscle-close').addEventListener('click',()=>muscleModal.close());
 muscleModal.addEventListener('click',e=>{
