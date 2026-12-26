@@ -4,7 +4,9 @@ const $=id=>document.getElementById(id),canvas=$('stage'),ctx=canvas.getContext(
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,t)=>a.map(x=>x*t),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1)),mix=(a,b,t)=>add(a,mul(sub(b,a),t)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const colors={skin:[191,200,205],top:[221,238,55],shorts:[46,51,61],shoe:[218,223,219],sole:[65,72,80],pad:[70,79,89],metal:[116,130,144],steel:[174,185,196],plate:[54,65,75],joint:[171,183,190]};
 let data=null,angle=.8,frame=0,playing=false,form='good',speed=1,equipment=true,last=0,raf=0,drag=null,faces=[],viewW=0,viewH=0,dpr=1;
-const light=unit([-.6,1,.65]),center=[0,.72,.055];let camera,right,up,scale;
+const light=unit([-.6,1,.65]);let center=[0,.72,.055],homeRig=null,bodyFit=null;let camera,right,up,scale;
+const selected=new URLSearchParams(location.search).get('exercise');
+const allowed=new Set(['incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown']);
 function face(points,color){if(points.length<3)return;let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));const shade=.6+.39*Math.max(0,dot(normal,light))+.09*Math.max(0,dot(normal,camera));let depth=points.reduce((s,p)=>s+dot(sub(p,center),camera),0)/points.length;faces.push({points,color:color.map(x=>Math.round(clamp(x*shade,0,255))),depth});}
 function basis(a,b){const axis=unit(sub(b,a));let e=unit(sub([1,0,0],mul(axis,dot([1,0,0],axis))));if(Math.hypot(...e)<.1)e=unit(sub([0,1,0],mul(axis,dot([0,1,0],axis))));return [axis,e,cross(axis,e)]}
 function tube(a,b,profile,color,n=12){const [axis,e,f]=basis(a,b);const rings=profile.map(([t,rx,ry])=>{const mid=mix(a,b,t);return Array.from({length:n},(_,i)=>{const w=i*2*Math.PI/n;return add(mid,add(mul(e,rx*Math.cos(w)),mul(f,ry*Math.sin(w))))})});for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++)face([rings[k][i],rings[k][(i+1)%n],rings[k+1][(i+1)%n],rings[k+1][i]],color);face([...rings[0]].reverse(),color);face(rings.at(-1),color)}
@@ -14,10 +16,11 @@ function cylinder(a,b,r,color){tube(a,b,[[0,r,r],[1,r,r]],color,18)}
 function box(a,b,w,h,color){const [axis,e,f]=basis(a,b);const points=[];for(const p of [a,b])for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]])points.push(add(p,add(mul(e,w/2*i),mul(f,h/2*j))));face([points[3],points[2],points[1],points[0]],color);face([points[4],points[5],points[6],points[7]],color);for(let i=0;i<4;i++)face([points[i],points[(i+1)%4],points[(i+1)%4+4],points[i+4]],color)}
 function point(p){const d=sub(p,center);return [viewW/2+dot(d,right)*scale,viewH*.49-dot(d,up)*scale]}
 function line3(a,b,color,w=1){const p=point(a),q=point(b);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()}
-function rigAt(){const paths=data.poses[form];const f=clamp(frame,0,data.depth.length-1),i=Math.floor(f),j=Math.min(i+1,data.depth.length-1);const depth=data.depth[i]+(data.depth[j]-data.depth[i])*(f-i),p=depth*(paths.length-1),lo=Math.floor(p),hi=Math.min(lo+1,paths.length-1),t=p-lo;const a=paths[lo],b=paths[hi];return Object.fromEntries(data.joints.map((name,k)=>[name,[0,1,2].map(d=>a[k*3+d]+(b[k*3+d]-a[k*3+d])*t)]))}
-function model(p){
+function jointsAt(a,b=a,t=0){return Object.fromEntries(data.joints.map((name,k)=>[name,[0,1,2].map(d=>a[k*3+d]+(b[k*3+d]-a[k*3+d])*t)]))}
+function rigAt(){const paths=data.poses[form];const f=clamp(frame,0,data.depth.length-1),i=Math.floor(f),j=Math.min(i+1,data.depth.length-1);const depth=data.depth[i]+(data.depth[j]-data.depth[i])*(f-i),p=depth*(paths.length-1),lo=Math.floor(p),hi=Math.min(lo+1,paths.length-1),t=p-lo;const a=paths[lo],b=paths[hi],r=jointsAt(a,b,t);const parts=data.partPoses?.[form];if(parts)r.parts=parts[lo].map((x,i)=>x+(parts[hi][i]-x)*t);return r}
+function barbellBench(p){
  const c=colors;
- // Simple equipment geometry only; no third-party machine mesh.
+ // Existing schematic incline rack and bench.
  box([0,.48,.28],[0,.48,.61],.34,.10,c.pad);
  box([0,.52,.31],[0,.77,-.29],.34,.09,c.pad);
  box([0,.06,.35],[0,.46,.35],.075,.075,c.metal);
@@ -30,6 +33,9 @@ function model(p){
   box([s*.64,.075,-.37],[s*.55,.075,-.37],.08,.06,c.metal);
  }
  box([-.68,.05,.46],[.68,.05,.46],.075,.075,c.metal);
+}
+function modelBody(p){
+ const c=colors;
  // Lower body and torso: deliberately schematic, coloured like the app.
  ball(p.hips,.16,.10,.12,c.shorts);
  for(const k of ['L','R']){
@@ -40,14 +46,79 @@ function model(p){
  }
  tube(p.hips,p.neck,[[0,.123,.082],[.20,.135,.091],[.44,.16,.105],[.69,.203,.108],[.87,.19,.093],[1,.068,.059]],c.top);
  const v=unit(sub(p.head,p.neck));limb(p.neck,add(p.neck,mul(v,.045)),.045,.04,c.skin);tube(add(p.head,mul(v,-.09)),add(p.head,mul(v,.10)),[[0,.046,.047],[.20,.070,.075],[.45,.087,.084],[.7,.084,.078],[.92,.058,.061],[1,.020,.02]],c.skin);
+}
+function barbell(p){
+ const c=colors;
  // Bar trajectory from clip; weights follow the same rigid bar.
  const b=p.bar;const ends=[add(b,[-1.08,0,0]),add(b,[1.08,0,0])];cylinder(...ends,.015,c.steel);
  if(equipment)for(const s of [-1,1]){for(const x of [.78,.84])cylinder(add(b,[s*x-.025,0,0]),add(b,[s*x+.025,0,0]),.195,c.plate);cylinder(add(b,[s*.90-.02,0,0]),add(b,[s*.90+.02,0,0]),.044,c.metal)}
 }
+function seat(h){
+ const c=colors,y=h.hips[1]-.105,z=h.hips[2];box([0,y,z-.19],[0,y,z+.19],.36,.09,c.pad);
+ box([0,.06,z],[0,y-.04,z],.085,.085,c.metal);box([-.28,.045,z],[.28,.045,z],.08,.10,c.metal)
+}
+function chestPad(h){
+ const c=colors,axis=unit(sub(h.neck,h.hips)),front=unit([0,-axis[2],axis[1]]),a=add(mix(h.waist,h.neck,.05),mul(front,.14)),b=add(mix(h.waist,h.neck,.83),mul(front,.14));box(a,b,.27,.075,c.pad);
+ const mid=mix(a,b,.55),base=[0,.08,mid[2]+.13];box(base,add(mid,mul(front,.06)),.065,.065,c.metal)
+}
+function standingPlatform(h){
+ const c=colors,z=(h.ankleL[2]+h.ankleR[2])/2,y=Math.max(.05,Math.min(h.ankleL[1],h.ankleR[1])-.10);box([0,y,z-.19],[0,y,z+.20],.65,.07,c.pad)
+}
+function dbBench(h){
+ const c=colors,axis=unit(sub(h.neck,h.hips)),front=unit([0,-axis[2],axis[1]]),a=add(h.hips,mul(front,-.13)),b=add(add(h.neck,mul(axis,.07)),mul(front,-.13));box(a,b,.32,.085,c.pad);
+ box([0,a[1],a[2]-.02],[0,a[1],a[2]+.29],.32,.09,c.pad);box([0,.06,a[2]+.18],[0,a[1]-.05,a[2]+.18],.07,.075,c.metal);box([0,.07,b[2]],[0,b[1]-.05,b[2]],.075,.075,c.metal);box([-.31,.045,b[2]],[.31,.045,b[2]],.075,.075,c.metal);box([-.31,.045,a[2]+.18],[.31,.045,a[2]+.18],.075,.075,c.metal)
+}
+function cableTower(x,z,height){
+ const c=colors,top=height-.08;box([x,.05,z],[x,top,z],.16,.15,c.metal);
+ box([x,.06,z-.23],[x,.06,z+.23],.38,.10,c.metal);box([x-.18,top,z],[x+.18,top,z],.11,.10,c.metal);
+ for(let i=0;i<7;i++){let y=.17+i*.052;box([x,y,z-.10],[x,y,z+.10],.22,.039,c.plate)}
+}
+function movingParts(p){
+ if(!p.parts)return;
+ const setup=data.setup;let cursor=0;for(const [index,spec] of data.parts.entries()){let a,b;if(spec.length===4){a=p.parts.slice(cursor,cursor+3);b=p.parts.slice(cursor+3,cursor+6);cursor+=6}else{a=spec.slice(4,7);b=spec.slice(7,10)}if(a.length!==3||b.length!==3||Math.hypot(...sub(a,b))<.0001)continue;
+ // Internal reeving of the upstream machine is omitted from our simplified frame. Keep the hand-connected parts.
+ if((setup==='cable-side'&&index>3)||(setup==='cable-cross'&&![0,1,2,9].includes(index))||(setup==='cable-front'&&index>(data.parts.length===8?1:6))||(setup==='pulldown'&&index>4))continue;
+ const [shape,w,h,hex]=spec,thin=w<.012,plate=w>.24&&shape===0;
+ let color=thin?[144,155,168]:plate?colors.plate:[(hex>>16)&255,(hex>>8)&255,hex&255];if(!equipment&&plate)continue;
+ if(shape===0)cylinder(a,b,Math.max(.0045,w/2),color);
+ else if(shape===1)box(a,b,w,h,color);
+ else if(shape===2)ball(mix(a,b,.5),w/2,Math.max(w/2,Math.hypot(...sub(a,b))/2),h/2,color)
+ }
+}
+function dumbbells(p){
+ for(const k of ['L','R']){const at=p['grip'+k],axis=unit(p['axis'+k]||[1,0,0]);cylinder(add(at,mul(axis,-.13)),add(at,mul(axis,.13)),.014,colors.steel);
+ for(const s of [-1,1])cylinder(add(at,mul(axis,s*.075)),add(at,mul(axis,s*.135)),.061,colors.plate)}
+}
+function machine(p){
+ const h=homeRig,c=colors,setup=data.setup;if(setup==='incline-db')dbBench(h);
+ if(setup==='iso-row'){
+  seat(h);chestPad(h);standingPlatform(h);
+  for(const [s,k] of [[-1,'L'],[1,'R']]){
+   const grip=p['grip'+k],pivot=[s*.42,.76,.31];if(equipment)box([s*.42,.07,.31],pivot,.075,.075,c.metal);
+   box(pivot,grip,.05,.05,c.metal);
+   const q=mix(pivot,grip,.48);if(equipment)cylinder(add(q,[s*.18,0,0]),add(q,[s*.22,0,0]),.18,c.plate);cylinder(add(grip,[s*.07,0,0]),add(grip,[-s*.07,0,0]),.022,c.steel)
+  }
+ }
+ if(setup==='tbar-row'){chestPad(h);standingPlatform(h);box([0,.08,-.51],[0,.30,-.51],.08,.08,c.metal)}
+ if(setup==='pulldown'){seat(h);const y=(h.kneeL[1]+h.kneeR[1])/2+.10,z=(h.kneeL[2]+h.kneeR[2])/2;box([-.29,y,z],[.29,y,z],.09,.11,c.pad)}
+ if(setup==='reverse-pec'){seat(h);chestPad(h)}
+ if(equipment&&data.pieces){
+  for(const [,x,y,z] of data.pieces)cableTower(x,z,data.bounds[1][1]);
+  // Join the visible source cable anchors / pivot points to the schematic machine frame.
+  const link=(part,second,tower)=>{if(!p.parts||!data.pieces[tower])return;const off=part*6+(second?3:0),a=p.parts.slice(off,off+3),[,x,,z]=data.pieces[tower];if(a.length!==3)return;box([x,a[1],z],a,.052,.052,c.metal);ball(a,.038,.038,.038,c.metal)};
+  if(setup==='cable-side')link(3,false,0);
+  if(setup==='cable-cross'){link(2,false,0);link(9,false,1)}
+  if(setup==='cable-front')link(data.parts.length===8?1:6,false,0);
+  if(setup==='pulldown')link(4,true,0);
+  if(setup==='reverse-pec'){link(1,false,0);link(4,false,0)}
+ }
+ movingParts(p);if(data.prop==='dumbbell')dumbbells(p)
+}
+function model(p){if(!data.setup){barbellBench(p);modelBody(p);barbell(p);return}machine(p);modelBody(p)}
 function size(){const r=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.7);viewW=Math.max(1,r.width);viewH=Math.max(1,r.height);const w=Math.round(viewW*dpr),h=Math.round(viewH*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
-function render(){if(!ctx||!data)return;size();ctx.setTransform(dpr,0,0,dpr,0,0);camera=unit([Math.sin(angle),.27,Math.cos(angle)]);right=[Math.cos(angle),0,-Math.sin(angle)];up=unit(cross(camera,right));scale=Math.min(viewW/2.50,viewH/1.82);
+function render(){if(!ctx||!data)return;size();ctx.setTransform(dpr,0,0,dpr,0,0);camera=unit([Math.sin(angle),.27,Math.cos(angle)]);right=[Math.cos(angle),0,-Math.sin(angle)];up=unit(cross(camera,right));if(data.camera){const fit=equipment?data.camera:bodyFit;center=fit.center;scale=Math.min(viewW/fit.width,viewH/fit.height)}else scale=Math.min(viewW/2.50,viewH/1.82);
  ctx.fillStyle='#1d222a';ctx.fillRect(0,0,viewW,viewH);
- for(let i=-5;i<=5;i++){let a=i*.24;line3([a,0,-1.25],[a,0,1.25],'#2b333d');line3([-1.25,0,a],[1.25,0,a],'#2b333d')}
+ const extent=data.bounds?Math.max(1.25,Math.abs(data.bounds[0][0]),Math.abs(data.bounds[1][0]))+.2:1.25;for(let i=-Math.ceil(extent/.24);i<=Math.ceil(extent/.24);i++){let a=i*.24;line3([a,0,-extent],[a,0,extent],'#2b333d');line3([-extent,0,a],[extent,0,a],'#2b333d')}
  faces=[];model(rigAt());faces.sort((a,b)=>a.depth-b.depth);
  for(const f of faces){const q=f.points.map(point);const col='rgb('+f.color.join(',')+')';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(...q[0]);for(let i=1;i<q.length;i++)ctx.lineTo(...q[i]);ctx.closePath();ctx.fill();ctx.stroke()}
  $('time').value=String(Math.floor(frame));$('frame').textContent=(Math.floor(frame)+1)+' / '+data.depth.length;
@@ -60,11 +131,19 @@ function setAngle(v){angle=((v+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.
 $('play').addEventListener('click',()=>playing?pause():start());
 $('speed').addEventListener('change',e=>{speed=Number(e.target.value)});
 $('time').addEventListener('input',e=>{pause();frame=Number(e.target.value);render()});
-$('form').addEventListener('change',e=>{pause();form=e.target.value;frame=0;const notes={good:'Controlled example: lower under control, forearms beneath the bar, then press without bouncing.',flare:'Elbow flare example: an exaggerated elbow position. Use a comfortable grip and controlled shoulder position; no universal elbow angle is required.',half:'Shortened range example: partial reps illustrate a different range. For your planned incline press, use the deepest controlled, comfortable range instead of chasing extra load.'};$('form-note').textContent=notes[form];render()});
+function updateFormNote(){const notes={good:'Controlled example: lower under control, forearms beneath the bar, then press without bouncing.',flare:'Elbow flare example: an exaggerated elbow position. Use a comfortable grip and controlled shoulder position; no universal elbow angle is required.',half:'Shortened range example: partial reps illustrate a different range. For your planned incline press, use the deepest controlled, comfortable range instead of chasing extra load.'};const variant=data?.variants?.[form];$('form-note').textContent=variant?variant[0]+': '+variant[1]:notes[form]}
+$('form').addEventListener('change',e=>{if(!data||!data.poses[e.target.value])return;pause();form=e.target.value;frame=0;updateFormNote();render()});
 $('equipment').addEventListener('click',()=>{equipment=!equipment;$('equipment').setAttribute('aria-pressed',String(equipment));render()});
 $('rotate').addEventListener('input',e=>setAngle(Number(e.target.value)*Math.PI/180));document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>setAngle(Number(b.dataset.angle))));
 canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,angle};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)setAngle(drag.angle+(e.clientX-drag.x)*.012)});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);
 addEventListener('pagehide',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});new ResizeObserver(()=>render()).observe(canvas);
-async function load(){try{if(!ctx)throw Error('Canvas unavailable');const response=await fetch('./poses.json',{cache:'force-cache'});if(!response.ok)throw Error('Motion data unavailable');const x=await response.json();if(x.version!==1||!x.poses.good||x.depth.length<2)throw Error('Invalid motion data');data=x;$('time').max=String(data.depth.length-1);$('time').disabled=false;$('play').disabled=false;$('status').textContent='Ready · press Play or scrub a frame.';render();canvas.dataset.ready='true'}catch(e){$('status').textContent='3D guide could not load. Return to the comic animation or try again online.';$('status').dataset.error='true';console.error(e)}}load();
+function fitBody(x){let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const row of x.poses.good)for(let k=0;k<x.joints.length;k++){if(x.joints[k].startsWith('axis')||x.joints[k]==='bar')continue;for(let d=0;d<3;d++){lo[d]=Math.min(lo[d],row[k*3+d]);hi[d]=Math.max(hi[d],row[k*3+d])}}return {center:mix(lo,hi,.5),width:Math.max(1.65,hi[0]-lo[0]+.54,hi[2]-lo[2]+.6),height:Math.max(1.65,hi[1]-lo[1]+.5)}}
+async function load(){try{
+ if(!ctx)throw Error('Canvas unavailable');if(selected&&!allowed.has(selected))throw Error('Unknown exercise');
+ const response=await fetch(selected?'./data/'+selected+'.json':'./poses.json',{cache:'force-cache'});if(!response.ok)throw Error('Motion data unavailable');const x=await response.json();if(![1,2].includes(x.version)||!x.poses.good||x.depth.length<2)throw Error('Invalid motion data');
+ data=x;homeRig=jointsAt(data.poses.good[0]);bodyFit=fitBody(data);$('time').max=String(data.depth.length-1);$('time').disabled=false;$('play').disabled=false;
+ if(x.title){$('exercise-title').textContent=x.title;document.title=x.title+' · 3D form study';canvas.setAttribute('aria-label','Rotatable schematic 3D model: '+x.title);const options=Object.entries(x.variants).map(([value,pair])=>{const opt=document.createElement('option');opt.value=value;opt.textContent=pair[0];return opt});$('form').replaceChildren(...options);$('form').value='good';updateFormNote();$('equipment').textContent='Machine frame';$('equipment').hidden=['incline-db','dumbbell-standing'].includes(x.setup)}
+ $('status').textContent='Ready · press Play or scrub a frame.';if(x.camera){const initial=Math.atan2(x.camera.from[0],x.camera.from[2]);document.querySelectorAll('[data-angle]').forEach(b=>{if(b.textContent==='3/4')b.dataset.angle=String(initial)});setAngle(initial)}else render();canvas.dataset.ready='true'
+ }catch(e){$('status').textContent='3D guide could not load. Return to the comic animation or try again online.';$('status').dataset.error='true';console.error(e)}}load();
