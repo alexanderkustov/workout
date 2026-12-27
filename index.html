@@ -73,6 +73,13 @@ nav a:hover{border-color:var(--accent)}
 .app-credits li{break-inside:avoid;margin:3px 0}.app-credits a{color:var(--muted);text-underline-offset:2px}
 @media(max-width:650px){.app-credits ul{columns:1}}
 .muscle-figure{overflow:hidden}.form-cue{font-size:.86rem;background:#252932;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0}.form-cue strong{display:block;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.form-cue span{color:var(--text)}
+.exercise-prescription,.exercise-plan-notes{font-size:.85rem;line-height:1.5;margin:12px 0;color:var(--text)}
+.exercise-prescription strong,.exercise-plan-notes strong{display:block;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.exercise-prescription p{margin:3px 0;color:var(--muted)}
+.exercise-prescription .prescription-count{color:var(--text);font-weight:650}
+.exercise-plan-notes ul{padding-left:1.1rem;margin:5px 0 0;color:var(--text)}
+.exercise-plan-notes li+li{margin-top:.55rem}
+.session-notes{margin:10px 0;color:var(--muted);font-size:.83rem}.session-notes summary{cursor:pointer;color:var(--accent)}
 /* Compact gym-floor list: name, then load | sets/reps | rest. */
 .compact-load,.compact-rest,.load-notes{display:none}
 @media(max-width:650px){
@@ -149,7 +156,9 @@ nav a:hover{border-color:var(--accent)}
     <button type="button" class="motion-toggle" id="viewer3d-toggle" aria-controls="viewer3d-panel" aria-expanded="false" hidden>Show 3D demonstration</button>
     <div class="viewer3d-panel" id="viewer3d-panel" hidden><div id="viewer3d-container"></div><p class="motion-note"><a id="viewer3d-full" target="_blank" rel="noopener">Open full viewer</a></p></div>
     <div class="muscle-key" id="muscle-key"></div>
-    <p class="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
+    <p class="form-cue" id="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
+    <section class="exercise-prescription" id="exercise-prescription" hidden><strong>Sets, load &amp; rest</strong><p class="prescription-count" id="prescription-count"></p><p id="prescription-load"></p></section>
+    <section class="exercise-plan-notes" id="exercise-plan-notes" hidden><strong>Workout notes</strong><ul id="exercise-note-list"></ul></section>
     
   </div>
 </dialog>
@@ -276,18 +285,18 @@ function exercisePresentation(name,reps,load,rest){
     const ranges=reps.match(/^(.+?)\s+\([^)]*\)\s+or\s+(.+?)\s+\([^)]*\)$/i);
     if(ranges){primaryReps=ranges[1];alternateReps=ranges[2];}
   }
-  return {primary:names[0],primaryLoad,primaryReps,alternates:names.slice(1).map(name=>({name:name[0].toUpperCase()+name.slice(1),load:alternateLoad,reps:alternateReps,rest}))};
+  return {primary:names[0],primaryLoad,primaryReps,rest,notes:[],alternates:names.slice(1).map(name=>({name:name[0].toUpperCase()+name.slice(1),load:alternateLoad,reps:alternateReps,rest,notes:[]}))};
 }
 function shortLoad(value,name=''){
-  if(/\bOR\b/i.test(name)&&!/^calibrate\b/i.test(value))return /\bDB\s+reverse\s+lunge\b/i.test(name)?'By exercise*':'By machine*';
-  if(/^Kneeling leg curl$/i.test(name))return "Calibrate*";
-  if(/\bLeg curl \(kneeling, seated or lying\)/i.test(name)||/\bdual-pulley\b.*\boriginal stack\b/i.test(value))return 'By machine*';
+  if(/\bOR\b/i.test(name)&&!/^calibrate\b/i.test(value))return /\bDB\s+reverse\s+lunge\b/i.test(name)?'By exercise':'By machine';
+  if(/^Kneeling leg curl$/i.test(name))return "Calibrate";
+  if(/\bLeg curl \(kneeling, seated or lying\)/i.test(name)||/\bdual-pulley\b.*\boriginal stack\b/i.test(value))return 'By machine';
   if(/^bodyweight\b/i.test(value))return "BW";
   if(/^calibrate\b/i.test(value))return "Calibrate";
   const pin=value.match(/pin readings\s*([\d.]+(?:[–-][\d.]+)?)/i);
   if(pin)return pin[1]+" pin";
   const weights=[...value.matchAll(/\+?[\d.]+(?:[–-][\d.]+)?\s*kg/gi)].map(m=>m[0]);
-  if(!weights.length)return "See load notes";
+  if(!weights.length)return "See details";
   const first=weights[0];
   if(/total plates/i.test(value))return first+" plates";
   if(/plates\/side/i.test(value))return first+"/side";
@@ -301,23 +310,98 @@ function shortRest(value){
   const m=value.match(/^(\d+)(?:[–-](\d+))?\s*(min|s)\b(.*)$/i);
   if(!m)return value;
   const format=n=>{let seconds=Number(n)*(m[3].toLowerCase()==="min"?60:1);return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")};
-  return format(m[1])+(m[2]?"–"+format(m[2]):"")+(m[4].trim()?"*":"");
+  return format(m[1])+(m[2]?"–"+format(m[2]):"");
 }
-for(const {box} of days.values()){
+/* Route the README's actual session notes by exercise, without copying their text.
+   Unrecognized future notes stay accessible under Session notes until mapped. */
+const dayNoteRules={
+  1:[
+    [/^(?:Warm-up:|Incline:)/i,/^incline barbell press$/i],
+    [/^Lateral raises:/i,/^db lateral raise$/i],
+    [/^Pec deck:/i,/^pec deck$/i],
+    [/^Overhead extensions/i,/^overhead cable triceps extension$/i]
+  ],
+  2:[
+    [/^Pull-up warm-up:/i,/^pull-ups$/i],
+    [/^Rows:/i,/^one-arm db row$/i],
+    [/^Pulldown:/i,/^neutral-grip lat pulldown$/i],
+    [/^Face pulls:/i,/^rope face pull$/i],
+    [/^Incline curls:/i,/^incline db curl$/i],
+    [/^Hammer curls:/i,/^db hammer curl$/i]
+  ],
+  3:[
+    [/^(?:Leg press warm-up|Preserve depth and control)/i,/^incline leg press$/i],
+    [/^Use either leg press or V-squat/i,/^(?:incline leg press|v-squat)$/i],
+    [/^Recalibrate extensions and curls/i,/^(?:leg extension|seated leg curl)$/i],
+    [/^Calves:/i,/^supported single-leg standing calf raise$/i],
+    [/^Planks:/i,/^plank$/i]
+  ],
+  4:[
+    [/^Repeat .*incline top set/i,/^incline db press$/i],
+    [/^Aim for .*pulldown setup/i,/^lat pulldown$/i],
+    [/^Cable laterals before/i,/^(?:single-arm cable lateral raise|db lateral raise)$/i],
+    [/^Trial one rear-delt set/i,/^(?:db lateral raise|reverse pec deck|cable rear-delt raise)$/i],
+    [/^No second chest press/i,/^incline db press$/i],
+    [/^Default arm superset/i,/^(?:cable curl|triceps pushdown)$/i]
+  ],
+  5:[
+    [/^RDL:/i,/^db romanian deadlift$/i],
+    [/^Kneeling curl:/i,/^kneeling leg curl$/i],
+    [/^Lunges:/i,/^db reverse lunge$/i],
+    [/^V-squat replaces lunges/i,/^(?:db reverse lunge|v-squat)$/i],
+    [/^Calves:/i,/^supported single-leg standing calf raise$/i],
+    [/^Hanging leg raises:/i,/^hanging leg raise$/i],
+    [/^Add the two optional crunch sets/i,/^(?:hanging leg raise|cable crunch \(optional\))$/i]
+  ]
+};
+const noteBreaks={
+  1:/\s+(?=Pec deck:)/i,
+  2:/\s+(?=Hammer curls:)/i,
+  3:/\s+(?=Recalibrate extensions and curls)/i,
+  4:/\s+(?=Trial one rear-delt set|No second chest press)/i,
+  5:/\s+(?=V-squat replaces lunges|Add the two optional crunch sets)/i
+};
+function splitWorkoutNote(day,text){const split=noteBreaks[day];return split?text.split(split).map(s=>s.trim()).filter(Boolean):[text.trim()];}
+function targetsForNote(day,text,slots){
+  const rule=(dayNoteRules[day]||[]).find(([prefix])=>prefix.test(text));
+  const names=slots.flatMap(slot=>[{name:slot.primary,notes:slot.notes},...slot.alternates]);
+  if(rule){const matches=names.filter(slot=>rule[1].test(slot.name));if(matches.length)return matches;}
+  // Support new explicitly named per-exercise notes without a new routing rule.
+  return names.filter(slot=>text.toLowerCase().startsWith(slot.name.toLowerCase()+':'));
+}
+function routeWorkoutNotes(day,box,table,slots){
+  const leftovers=[];
+  for(let node=table.nextElementSibling;node;){
+    const next=node.nextElementSibling;
+    if(node.tagName==='UL'||node.tagName==='P'){
+      const lines=node.tagName==='UL'?[...node.querySelectorAll(':scope > li')].map(li=>li.textContent.trim()):[node.textContent.trim()];
+      for(const raw of lines)for(const text of splitWorkoutNote(day,raw)){
+        if(!text)continue;
+        const targets=targetsForNote(day,text,slots);
+        if(targets.length)for(const target of targets){if(!target.notes.includes(text))target.notes.push(text);}
+        else leftovers.push(text);
+      }
+      node.remove();
+    }
+    node=next;
+  }
+  if(leftovers.length){
+    const details=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ul');
+    details.className='session-notes';summary.textContent='Session notes';details.append(summary,list);
+    for(const text of leftovers){const li=document.createElement('li');li.textContent=text;list.append(li);}
+    table.after(details);
+  }
+}
+for(const [id,{box}] of days){
   const table=box.querySelector("table");
   if(!table)continue;
-  const loadNotes=document.createElement("details");
-  loadNotes.className="load-notes";
-  const noteSummary=document.createElement("summary");
-  noteSummary.textContent="Load details & rest notes (*)";
-  const noteList=document.createElement("ul");
-  loadNotes.append(noteSummary,noteList);
+  const slots=[];
   for(const row of table.querySelectorAll("tbody tr")){
     const cells=row.querySelectorAll("td");
     if(cells.length!==4)continue;
     const name=cells[0].textContent.trim(),reps=cells[1].textContent.trim(),load=cells[2].textContent.trim(),rest=cells[3].textContent.trim();
     const display=exercisePresentation(name,reps,load,rest);
-    exerciseRows.set(cells[0],display);
+    exerciseRows.set(cells[0],display);slots.push(display);
     cells[1].textContent=display.primaryReps;
     for(const [cell,original,short,kind] of [[cells[2],display.primaryLoad,shortLoad(display.primaryLoad,display.primary),"load"],[cells[3],rest,shortRest(rest),"rest"]]){
       const full=document.createElement("span"),compact=document.createElement("span");
@@ -325,10 +409,8 @@ for(const {box} of days.values()){
       compact.setAttribute("aria-label",original);
       cell.replaceChildren(full,compact);
     }
-    const li=document.createElement("li"),b=document.createElement("strong");b.textContent=display.primary+": ";
-    li.append(b,document.createTextNode(display.primaryLoad+" · Rest: "+rest));noteList.append(li);
   }
-  table.after(loadNotes);
+  routeWorkoutNotes(Number(id.slice(4)),box,table,slots);
 }
 
 const muscleMaps={
@@ -1736,11 +1818,21 @@ function resetMotion(){
   motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load();motionVideo.hidden=true;motionNote.hidden=true;figure.toggleAttribute('hidden',false);
   motionToggle.textContent='▶ Show movement';motionToggle.setAttribute('aria-expanded','false');
 }
-function showMuscles(map,trigger){
-  resetMotion();resetViewer3d();currentMotion=map.motion||null;currentViewer3d=map.viewer3d||null;viewer3dToggle.hidden=!currentViewer3d;motionToggle.hidden=!currentMotion;motionNote.textContent=map.motionNote||'Illustrated motion guide · controlled range of motion.';
+function showMuscles(map,trigger,exercise){
+  resetMotion();resetViewer3d();currentMotion=map?.motion||null;currentViewer3d=map?.viewer3d||null;viewer3dToggle.hidden=!currentViewer3d;motionToggle.hidden=!currentMotion;motionNote.textContent=map?.motionNote||'Illustrated motion guide · controlled range of motion.';
   activeTrigger=trigger;
-  document.getElementById('muscle-title').textContent=map.title;
-  document.getElementById('muscle-cue').textContent=map.cue;
+  document.querySelector('.muscle-head p').textContent=map?'Muscles worked':'Exercise notes';
+  document.getElementById('muscle-title').textContent=map?.title||exercise.name;
+  document.getElementById('muscle-cue').textContent=map?.cue||'';
+  document.getElementById('form-cue').hidden=!map?.cue;
+  const prescription=document.getElementById('exercise-prescription'),planNotes=document.getElementById('exercise-plan-notes'),noteList=document.getElementById('exercise-note-list');
+  prescription.hidden=false;document.getElementById('prescription-count').textContent=exercise.reps+' · Rest: '+exercise.rest;
+  document.getElementById('prescription-load').textContent=exercise.load;
+  noteList.replaceChildren();for(const text of exercise.notes||[]){const li=document.createElement('li');li.textContent=text;noteList.append(li);}
+  planNotes.hidden=!noteList.children.length;
+  figure.toggleAttribute('hidden',!map);
+  document.getElementById('muscle-key').hidden=!map;
+  if(!map){figure.replaceChildren();document.getElementById('muscle-key').replaceChildren();muscleModal.showModal();return;}
   figure.setAttribute('viewBox',map.view.join(' '));
   figure.setAttribute('aria-label',map.title+' muscle illustration: '+map.muscles.map(m=>m[0]).join(', '));
   const [x,y,width,height]=map.view;
@@ -1767,19 +1859,18 @@ function showMuscles(map,trigger){
   figure.replaceChildren(defs,group);
   muscleModal.showModal();
 }
-function exerciseName(name){
+function exerciseName(name,exercise){
   const map=muscleMaps[name.toLowerCase()];
-  if(!map)return document.createTextNode(name);
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='exercise-link';trigger.textContent=name;
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','muscle-modal');
-  trigger.addEventListener('click',()=>showMuscles(map,trigger));
+  trigger.addEventListener('click',()=>showMuscles(map,trigger,{...exercise,name}));
   return trigger;
 }
 for(const cell of document.querySelectorAll('.day td:first-child')){
   const display=exerciseRows.get(cell);
   if(!display)continue;
-  cell.replaceChildren(exerciseName(display.primary));
+  cell.replaceChildren(exerciseName(display.primary,{load:display.primaryLoad,reps:display.primaryReps,rest:display.rest,notes:display.notes}));
   if(!display.alternates.length)continue;
   const details=document.createElement('details');
   details.className='exercise-alternates';
@@ -1790,7 +1881,7 @@ for(const cell of document.querySelectorAll('.day td:first-child')){
     const choice=document.createElement('div'),spec=document.createElement('span');
     choice.className='alternate-choice';spec.className='alternate-spec';
     spec.textContent=alt.reps+' · '+alt.load+' · Rest: '+alt.rest;
-    choice.append(exerciseName(alt.name),spec);
+    choice.append(exerciseName(alt.name,alt),spec);
     details.append(choice);
   }
   cell.append(details);
