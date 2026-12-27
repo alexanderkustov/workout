@@ -6,7 +6,7 @@ const colors={skin:[191,200,205],top:[221,238,55],shorts:[46,51,61],shoe:[218,22
 let data=null,angle=.8,frame=0,playing=false,form='good',speed=1,equipment=true,last=0,raf=0,drag=null,faces=[],viewW=0,viewH=0,dpr=1;
 const light=unit([-.6,1,.65]);let center=[0,.72,.055],homeRig=null,bodyFit=null;let camera,right,up,scale;
 const selected=new URLSearchParams(location.search).get('exercise');
-const VIEWER_VERSION='lower-1';
+const VIEWER_VERSION='clean-1';
 const allowed=new Set(['incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
 function face(points,color){if(points.length<3)return;let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));const shade=.6+.39*Math.max(0,dot(normal,light))+.09*Math.max(0,dot(normal,camera));let depth=points.reduce((s,p)=>s+dot(sub(p,center),camera),0)/points.length;faces.push({points,color:color.map(x=>Math.round(clamp(x*shade,0,255))),depth});}
 function basis(a,b){const axis=unit(sub(b,a));let e=unit(sub([1,0,0],mul(axis,dot([1,0,0],axis))));if(Math.hypot(...e)<.1)e=unit(sub([0,1,0],mul(axis,dot([0,1,0],axis))));return [axis,e,cross(axis,e)]}

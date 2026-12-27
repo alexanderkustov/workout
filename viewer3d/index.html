@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Incline press · 3D form study</title>
+<title>3D exercise demonstration</title>
+<script>if(window.self!==window.top)document.documentElement.classList.add("embedded");</script>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:8px 8px 12px;background:#171a1f;color:#f0f2f4;font:14px/1.4 system-ui,sans-serif}
-.viewer{max-width:740px;margin:auto}h1{font-size:1rem;font-weight:750;margin:0 0 4px}.eyebrow{font-size:.69rem;letter-spacing:.09em;color:#e5fa35;text-transform:uppercase;font-weight:800}
+.viewer{max-width:740px;margin:auto}h1{font-size:1rem;font-weight:750;margin:0 0 4px}
+.embedded #exercise-title,.embedded .viewer-footer{display:none!important}.embedded .stage{margin-top:0}
 .stage{position:relative;overflow:hidden;border:1px solid #343a43;border-radius:9px;margin:7px 0 8px;background:#1d222a}
 canvas{width:100%;height:clamp(205px,61vw,360px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 .hint{position:absolute;top:7px;left:9px;color:#aeb5c1;font-size:.7rem;pointer-events:none}.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:6px 0}
@@ -24,7 +26,7 @@ small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color
 [hidden]{display:none!important}.exercise-picker{display:flex;align-items:center;gap:8px;margin:6px 0 8px}.exercise-picker select{flex:1;min-width:0}
 </style>
 </head><body><main class="viewer">
-<div class="eyebrow">3D form study · prototype</div><h1 id="exercise-title">3D form study</h1>
+<h1 id="exercise-title">3D exercise demonstration</h1>
 <div class="exercise-picker" id="exercise-picker" hidden><label for="exercise-select">Exercise</label><select id="exercise-select"><option value="">Incline barbell press (Push)</option><option value="incline-db-press">Incline dumbbell press</option><option value="hammer-strength-row">Hammer Strength seated row</option><option value="t-bar-row">T-bar row (chest-supported)</option><option value="lat-pulldown">Lat pulldown (neutral grip)</option><option value="cable-lateral">Single-arm cable lateral raise</option><option value="db-lateral">Dumbbell lateral raise</option><option value="reverse-pec-deck">Reverse pec deck</option><option value="cable-rear-delt">Cable rear-delt raise (two-arm crossover)</option><option value="cable-curl">Cable curl</option><option value="triceps-pushdown">Triceps pushdown</option><option value="db-rdl">DB Romanian deadlift (adapted bilateral floor schematic)</option><option value="seated-leg-curl">Seated leg curl</option><option value="lying-leg-curl">Lying leg curl</option><option value="kneeling-leg-curl">Unilateral kneeling leg curl (MTS-style schematic)</option><option value="db-reverse-lunge">Dumbbell reverse lunge</option><option value="v-squat">Pendulum / V-squat (machine approximation)</option><option value="single-leg-calf">Supported single-leg dumbbell calf raise</option><option value="hanging-leg-raise">Hanging leg raise</option><option value="cable-crunch">Kneeling cable crunch</option></select></div>
 <div class="stage"><canvas id="stage" role="img" aria-label="Rotatable stylized 3D exercise model"></canvas><span class="hint">Drag to rotate</span></div>
 <p id="status" role="status">Loading motion data…</p>
@@ -35,6 +37,6 @@ small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color
 <div class="scrub"><label for="time">Frame</label><input type="range" id="time" min="0" max="107" value="0" disabled><output id="frame">1 / 108</output></div>
 <div class="controls" aria-label="Camera angle"><button data-angle="0" aria-pressed="false">Front</button><button data-angle="0.8" aria-pressed="true">3/4</button><button data-angle="1.571" aria-pressed="false">Side</button><button id="equipment" aria-pressed="true">Rack &amp; plates</button><label for="rotate">Rotate</label><input id="rotate" type="range" min="-180" max="180" value="46" aria-label="Rotate camera"></div>
 <p class="note" id="form-note"><strong>Controlled example:</strong> lower under control with the forearms beneath the bar, then press without bouncing.</p>
-<p class="note">Schematic demonstration, not motion capture.</p>
-<footer class="viewer-footer"><details><summary>Credits &amp; licence</summary><p>Motion data derived from <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener noreferrer">TalktoFit 3D Exercises</a> (© 2026 Mustafa Cihat Aykaş, MIT). <a href="./LICENSE-TalktoFit.txt" target="_blank" rel="noopener">Full MIT licence</a> · <a href="./NOTICE.md" target="_blank" rel="noopener">Source notes</a>.</p></details></footer>
-</main><script src="./viewer.js?v=lower-1" defer></script></body></html>
+
+<footer class="viewer-footer"><a href="../?v=clean-1#credits">References &amp; credits</a></footer>
+</main><script src="./viewer.js?v=clean-1" defer></script></body></html>

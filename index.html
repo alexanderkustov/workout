@@ -66,7 +66,12 @@ nav a:hover{border-color:var(--accent)}
 .muscle-key strong{display:block}.muscle-key small{color:var(--muted);display:block}
 .badge{display:inline-grid;place-items:center;border-radius:50%;width:25px;height:25px;color:#101417;font-weight:800;background:#63d4df}
 .badge.primary{background:#e5fa35}
-.muscle-note{font-size:.76rem;color:var(--muted);margin-top:12px;line-height:1.45}
+.app-credits{margin-top:10px;font-size:.72rem;line-height:1.45;color:var(--muted);max-width:70ch}
+.app-credits summary{cursor:pointer;width:fit-content;padding:3px 0}
+.app-credits summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.app-credits p{margin:6px 0}.app-credits ul{margin:6px 0;padding-left:1.2rem;columns:2;column-gap:20px}
+.app-credits li{break-inside:avoid;margin:3px 0}.app-credits a{color:var(--muted);text-underline-offset:2px}
+@media(max-width:650px){.app-credits ul{columns:1}}
 .muscle-figure{overflow:hidden}.form-cue{font-size:.86rem;background:#252932;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0}.form-cue strong{display:block;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.form-cue span{color:var(--text)}
 /* Compact gym-floor list: name, then load | sets/reps | rest. */
 .compact-load,.compact-rest,.load-notes{display:none}
@@ -127,7 +132,12 @@ nav a:hover{border-color:var(--accent)}
 {% capture workout_plan %}{% include_relative README.md %}{% endcapture %}
 {{ workout_plan | markdownify }}
 </main>
-<footer class="shell">Training plan · Always use the current README as the source of truth. <a href="https://github.com/alexanderkustov/workout/blob/main/README.md">View source</a></footer>
+<footer class="shell">Training plan · <a href="https://github.com/alexanderkustov/workout/blob/main/README.md">View source</a>
+<details class="app-credits" id="credits"><summary>References &amp; credits</summary>
+<p>Markers show approximate muscle locations, not measured activation percentages. Anatomy illustrations and 3D movement guides are simplified demonstrations, not motion capture; equipment geometry varies.</p>
+<p>Motion data adapted from <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener noreferrer">TalktoFit 3D Exercises</a> (© 2026 Mustafa Cihat Aykaş, MIT). <a href="./viewer3d/LICENSE-TalktoFit.txt" target="_blank" rel="noopener">MIT licence</a> · <a href="./viewer3d/NOTICE.md" target="_blank" rel="noopener">Source notes</a>.</p>
+<details><summary>Exercise references</summary><ul id="exercise-references"></ul></details>
+</details></footer>
 
 <dialog class="muscle-dialog" id="muscle-modal" aria-labelledby="muscle-title">
   <div class="muscle-head"><div><p>Muscles worked</p><h2 id="muscle-title"></h2></div><button class="modal-close" id="muscle-close" type="button" aria-label="Close muscle illustration">×</button></div>
@@ -136,11 +146,11 @@ nav a:hover{border-color:var(--accent)}
     <video class="motion-video" id="motion-video" controls loop playsinline muted preload="none" hidden aria-label="Animated exercise demonstration"></video>
     <button type="button" class="motion-toggle" id="motion-toggle" aria-controls="motion-video" aria-expanded="false" hidden>▶ Show movement</button>
     <p class="motion-note" id="motion-note" hidden>Illustrated motion guide · controlled range of motion.</p>
-    <button type="button" class="motion-toggle" id="viewer3d-toggle" aria-controls="viewer3d-panel" aria-expanded="false" hidden>◇ Show 3D form study (beta)</button>
-    <div class="viewer3d-panel" id="viewer3d-panel" hidden><div id="viewer3d-container"></div><p class="motion-note">Optional rotatable schematic. Needs an online connection for the first load. <a id="viewer3d-full" target="_blank" rel="noopener">Open full viewer</a></p></div>
+    <button type="button" class="motion-toggle" id="viewer3d-toggle" aria-controls="viewer3d-panel" aria-expanded="false" hidden>Show 3D demonstration</button>
+    <div class="viewer3d-panel" id="viewer3d-panel" hidden><div id="viewer3d-container"></div><p class="motion-note"><a id="viewer3d-full" target="_blank" rel="noopener">Open full viewer</a></p></div>
     <div class="muscle-key" id="muscle-key"></div>
     <p class="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
-    <p class="muscle-note">Markers show approximate muscle locations, not measured activation percentages. Anatomy illustrations are approximate; motion guides are simplified demonstrations. <a id="muscle-source" target="_blank" rel="noopener">Exercise reference</a></p>
+    
   </div>
 </dialog>
 <script>
@@ -243,7 +253,7 @@ if(days.size){
   document.documentElement.classList.add('enhanced');
   let saved;
   try{saved=localStorage.getItem('workout-selected-day')}catch{}
-  selectDay(location.hash.slice(1)||saved,false);
+  selectDay(days.has(location.hash.slice(1))?location.hash.slice(1):saved,false);
   window.addEventListener('hashchange',()=>selectDay(location.hash.slice(1),true));
   window.addEventListener('popstate',()=>selectDay(location.hash.slice(1),true));
 }
@@ -369,7 +379,7 @@ const muscleMaps={
     "cue": "Keep the shoulder blades supported and lower the bar under control.",
     "source": "33049982",
     "motion": "assets/incline-press.mp4",
-    "viewer3d": "viewer3d/index.html?v=lower-1",
+    "viewer3d": "viewer3d/index.html?v=clean-1",
     "motionNote": "Illustrated motion guide · use a rack and safeties for actual barbell training."
   },
   "machine chest press": {
@@ -454,7 +464,7 @@ const muscleMaps={
     ],
     "cue": "Lead with the elbows, keep a soft bend and lift to around shoulder height without swinging.",
     "source": "32824894",
-    "viewer3d": "viewer3d/index.html?exercise=db-lateral&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=db-lateral&v=clean-1"
   },
   "pec deck": {
     "title": "Pec deck",
@@ -870,7 +880,7 @@ const muscleMaps={
     ],
     "cue": "Keep your feet flat and shoulders under the pads; sit down with knees tracking toes. Set the machine stops; do not force depth.",
     "source": "41379528",
-    "viewer3d": "viewer3d/index.html?exercise=v-squat&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=v-squat&v=clean-1"
   },
   "leg extension": {
     "title": "Leg extension",
@@ -932,7 +942,7 @@ const muscleMaps={
     ],
     "cue": "Align your knees with the pivot, secure the thigh pad and curl the heels down and back. Avoid lifting your hips.",
     "source": "33009197",
-    "viewer3d": "viewer3d/index.html?exercise=seated-leg-curl&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=seated-leg-curl&v=clean-1"
   },
   "supported single-leg standing calf raise": {
     "title": "Supported single-leg standing calf raise",
@@ -971,7 +981,7 @@ const muscleMaps={
     ],
     "cue": "With light hand support, stand on one forefoot on a stable step. Lower heel under control, then rise smoothly without bouncing. Keep the knee nearly straight.",
     "source": "38156065",
-    "viewer3d": "viewer3d/index.html?exercise=single-leg-calf&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=single-leg-calf&v=clean-1"
   },
   "plank": {
     "title": "Forearm plank",
@@ -1066,7 +1076,7 @@ const muscleMaps={
     ],
     "cue": "Keep your upper back supported on a modest incline, feet planted and wrists stacked over elbows. Lower with control, then press without bouncing.",
     "source": "36026487",
-    "viewer3d": "viewer3d/index.html?exercise=incline-db-press&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=incline-db-press&v=clean-1"
   },
   "hammer strength seated row": {
     "title": "Hammer Strength seated row",
@@ -1125,7 +1135,7 @@ const muscleMaps={
     ],
     "cue": "Set the seat and chest pad so handles line up comfortably. Pull elbows back without lifting the chest from the pad. Lower smoothly; compare plates only on the same machine. The research link concerns related seated-row mechanics.",
     "source": "15228624",
-    "viewer3d": "viewer3d/index.html?exercise=hammer-strength-row&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=hammer-strength-row&v=clean-1"
   },
   "t-bar row": {
     "title": "T-bar row (chest-supported example)",
@@ -1184,7 +1194,7 @@ const muscleMaps={
     ],
     "cue": "Keep the chest supported where available, feet planted and torso stable. Pull elbows back, pause naturally, lower until your arms extend comfortably. The row evidence is related, not machine-specific.",
     "source": "15228624",
-    "viewer3d": "viewer3d/index.html?exercise=t-bar-row&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=t-bar-row&v=clean-1"
   },
   "lat pulldown": {
     "title": "Lat pulldown (neutral-grip example)",
@@ -1232,7 +1242,7 @@ const muscleMaps={
     ],
     "cue": "Use the same handle and pulley setup for comparisons. Drive elbows down towards your ribs, keep the torso steady and return under control; the neutral grip shown is one option.",
     "source": "40981044",
-    "viewer3d": "viewer3d/index.html?exercise=lat-pulldown&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=lat-pulldown&v=clean-1"
   },
   "single-arm cable lateral raise": {
     "title": "Single-arm cable lateral raise",
@@ -1269,7 +1279,7 @@ const muscleMaps={
     ],
     "cue": "Stand stable with a soft elbow. Raise out to around shoulder height without swinging or shrugging deliberately; lower slowly. Match cable setup before changing load.",
     "source": "40692697",
-    "viewer3d": "viewer3d/index.html?exercise=cable-lateral&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=cable-lateral&v=clean-1"
   },
   "reverse pec deck": {
     "title": "Reverse pec deck",
@@ -1317,7 +1327,7 @@ const muscleMaps={
     ],
     "cue": "Face the pad, align the handles roughly with your shoulders and keep a slight bend in the elbows. Sweep arms back without jerking or turning it into a row.",
     "source": "23302754",
-    "viewer3d": "viewer3d/index.html?exercise=reverse-pec-deck&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=reverse-pec-deck&v=clean-1"
   },
   "cable rear-delt raise": {
     "title": "Cable rear-delt raise",
@@ -1354,7 +1364,7 @@ const muscleMaps={
     ],
     "cue": "With the pulley around shoulder height, pull the handle across and out with a softly bent elbow; keep your chest and hips steady. The cited shoulder-motion study supports the action, not superiority of this variant.",
     "source": "1395280",
-    "viewer3d": "viewer3d/index.html?exercise=cable-rear-delt&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=cable-rear-delt&v=clean-1"
   },
   "cable curl": {
     "title": "Cable curl",
@@ -1402,7 +1412,7 @@ const muscleMaps={
     ],
     "cue": "Use a low pulley and grip comfortably. Keep elbows beside the ribs and torso still; curl and lower without swinging or letting the cable pull your shoulders forward.",
     "source": "41988507",
-    "viewer3d": "viewer3d/index.html?exercise=cable-curl&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=cable-curl&v=clean-1"
   },
   "triceps pushdown": {
     "title": "Triceps pushdown",
@@ -1428,7 +1438,7 @@ const muscleMaps={
     ],
     "cue": "Use a high pulley, elbows close to your ribs and wrists neutral. Extend elbows without leaning or driving your shoulders; let the rope return under control.",
     "source": "35819335",
-    "viewer3d": "viewer3d/index.html?exercise=triceps-pushdown&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=triceps-pushdown&v=clean-1"
   },
   "db romanian deadlift": {
     "title": "DB Romanian deadlift",
@@ -1476,7 +1486,7 @@ const muscleMaps={
     ],
     "cue": "Push your hips back, keep knees softly bent and dumbbells close to the legs. Stop before the back rounds; stand tall without leaning back.",
     "source": "35162922",
-    "viewer3d": "viewer3d/index.html?exercise=db-rdl&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=db-rdl&v=clean-1"
   },
   "kneeling leg curl": {
     "title": "Kneeling leg curl (unilateral machine)",
@@ -1513,7 +1523,7 @@ const muscleMaps={
     ],
     "cue": "Brace on the support and curl the working heel back against the ankle pad without lifting the hips. Lower under control; machine geometry varies.",
     "source": "24149748",
-    "viewer3d": "viewer3d/index.html?exercise=kneeling-leg-curl&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=kneeling-leg-curl&v=clean-1"
   },
   "lying leg curl": {
     "title": "Lying leg curl",
@@ -1550,7 +1560,7 @@ const muscleMaps={
     ],
     "cue": "Align knees near the machine pivot. Keep hips on the pad, curl the heels toward your glutes, and lower slowly.",
     "source": "33009197",
-    "viewer3d": "viewer3d/index.html?exercise=lying-leg-curl&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=lying-leg-curl&v=clean-1"
   },
   "db reverse lunge": {
     "title": "DB reverse lunge",
@@ -1598,7 +1608,7 @@ const muscleMaps={
     ],
     "cue": "Step back softly, keep the front foot flat and knee tracking toes. Drive up through the front leg; count reps per leg.",
     "source": "26418958",
-    "viewer3d": "viewer3d/index.html?exercise=db-reverse-lunge&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=db-reverse-lunge&v=clean-1"
   },
   "hanging leg raise": {
     "title": "Hanging leg raise (soft-knee example)",
@@ -1646,7 +1656,7 @@ const muscleMaps={
     ],
     "cue": "Start still, raise your legs without swinging and curl your pelvis upward. Lower under control; bend knees if needed to maintain form.",
     "source": "25111163",
-    "viewer3d": "viewer3d/index.html?exercise=hanging-leg-raise&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=hanging-leg-raise&v=clean-1"
   },
   "cable crunch (optional)": {
     "title": "Kneeling cable crunch (optional)",
@@ -1683,9 +1693,22 @@ const muscleMaps={
     ],
     "cue": "Keep hips steady, rope beside the head. Bring ribs toward the pelvis by curling the torso rather than pulling the rope with your arms.",
     "source": "19376473",
-    "viewer3d": "viewer3d/index.html?exercise=cable-crunch&v=lower-1"
+    "viewer3d": "viewer3d/index.html?exercise=cable-crunch&v=clean-1"
   }
 };
+// Build the only visible-on-demand source list from the exercise map data.
+const references=document.getElementById('exercise-references');
+for(const map of Object.values(muscleMaps)){
+  const url=map.sourceUrl||(map.source?'https://pubmed.ncbi.nlm.nih.gov/'+map.source+'/':null);
+  if(!url)continue;
+  const li=document.createElement('li'),link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=map.title;
+  li.append(link);references.append(li);
+}
+if(location.hash==='#credits'){
+  const credits=document.getElementById('credits');credits.open=true;
+  requestAnimationFrame(()=>credits.scrollIntoView({block:'start'}));
+}
 const poses={original:{href:'assets/figure.png',width:1122,height:1402},sheet:{href:'assets/push-poses.png',width:1774,height:887},pull:{href:'assets/pull-poses.png',width:1536,height:1024},quad:{href:'assets/quad-poses.webp',width:1536,height:1024},upper1:{href:'assets/upper-poses-1.webp',width:1312,height:1199},upper2:{href:'assets/upper-poses-2.webp',width:1312,height:1199},lower1:{href:'assets/lower-poses-1.webp',width:1199,height:1312},lower2:{href:'assets/lower-poses-2.webp',width:1774,height:887}};
 const muscleModal=document.getElementById('muscle-modal');
 const figure=document.getElementById('muscle-figure');
@@ -1707,7 +1730,7 @@ const viewer3dPanel=document.getElementById('viewer3d-panel');
 const viewer3dContainer=document.getElementById('viewer3d-container');
 function resetViewer3d(){
   viewer3dContainer.replaceChildren();viewer3dPanel.hidden=true;figure.toggleAttribute('hidden',false);
-  viewer3dToggle.textContent='◇ Show 3D form study (beta)';viewer3dToggle.setAttribute('aria-expanded','false');
+  viewer3dToggle.textContent='Show 3D demonstration';viewer3dToggle.setAttribute('aria-expanded','false');
 }
 function resetMotion(){
   motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load();motionVideo.hidden=true;motionNote.hidden=true;figure.toggleAttribute('hidden',false);
@@ -1718,7 +1741,6 @@ function showMuscles(map,trigger){
   activeTrigger=trigger;
   document.getElementById('muscle-title').textContent=map.title;
   document.getElementById('muscle-cue').textContent=map.cue;
-  document.getElementById('muscle-source').href=map.sourceUrl||('https://pubmed.ncbi.nlm.nih.gov/'+map.source+'/');
   figure.setAttribute('viewBox',map.view.join(' '));
   figure.setAttribute('aria-label',map.title+' muscle illustration: '+map.muscles.map(m=>m[0]).join(', '));
   const [x,y,width,height]=map.view;
