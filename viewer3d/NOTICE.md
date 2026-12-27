@@ -16,6 +16,18 @@ The stylized mannequin, equipment approximations and CPU Canvas renderer are loc
 | data/cable-curl.json | data/clips/cable-bar-curl-male.bin |
 | data/triceps-pushdown.json | data/clips/cable-rope-pushdown-male.bin |
 
+| data/db-rdl.json | data/clips/deficit-dumbbell-romanian-deadlift-male.bin (adapted: deficit platform removed and joint path translated vertically onto floor) |
+| data/seated-leg-curl.json | data/clips/seated-leg-curl-male.bin |
+| data/lying-leg-curl.json | data/clips/lying-leg-curl-male.bin |
+| data/kneeling-leg-curl.json | Original schematic; no upstream clip. Technique: [Hammer Strength MTS owner's manual, p. 19](https://www.lifefitness.com.au/wp-content/uploads/2015/02/MTS_Manual_11_08a_1_354.pdf#page=19) |
+| data/db-reverse-lunge.json | data/clips/dumbbell-reverse-lunge-male.bin |
+| data/v-squat.json | data/clips/pendulum-squat-v-squat-male.bin (combined pendulum/V-squat approximation) |
+| data/single-leg-calf.json | data/clips/dumbbell-single-leg-calf-raise-male.bin |
+| data/hanging-leg-raise.json | data/clips/hanging-leg-raise-male.bin |
+| data/cable-crunch.json | data/clips/kneeling-cable-crunch-male.bin |
+
+The lower-body machine pads, supports and pivot arms are local geometric approximations, not machine-specific dimensions or exact mechanics. The bilateral floor RDL demonstration uses the deficit dumbbell clip with its platform height removed, and is labeled adapted. The unilateral kneeling curl uses an original fixed-length knee-flexion path (support knee and forearms anchored); its MTS-style setup is schematic and not a licensed manufacturer mesh. The V-squat uses the source's combined pendulum/V-squat approximation. Follow the machine's own placard and safe range.
+
 The originating motion data copyright (c) 2026 Mustafa Cihat Aykaş; MIT license supplied in LICENSE-TalktoFit.txt. No upstream body mesh, skin, gym3d machine mesh, player code, name/logo asset or external runtime is bundled. Equipment frames are simplified local geometry connected to the source motion endpoints. Correct and alternative examples are procedural, not measurements of human movement or muscle activation. The neutral-grip lat pulldown, chest-supported T-bar row and bilateral cable crossover rear-delt motion are explicitly identified examples, not exact prescriptions or machine matches. Other movement variants are named in their viewer titles.
 
 One data file loads on demand for the selected exercise; the original incline barbell path remains the default. The viewer renders 3D geometry projected into a 2D canvas without WebGL. Rotation, playback, seeking and form comparison work on each supported motion. It starts paused and is unloaded when dismissed. The canonical workout plan and comic illustrations remain unchanged. No network requests to upstream are made by the viewer; only the optional attribution link leads there.
