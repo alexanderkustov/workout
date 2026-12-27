@@ -6,7 +6,7 @@ const colors={skin:[191,200,205],top:[221,238,55],shorts:[46,51,61],shoe:[218,22
 let data=null,angle=.8,frame=0,playing=false,form='good',speed=1,equipment=true,last=0,raf=0,drag=null,faces=[],viewW=0,viewH=0,dpr=1;
 const light=unit([-.6,1,.65]);let center=[0,.72,.055],homeRig=null,bodyFit=null;let camera,right,up,scale;
 const selected=new URLSearchParams(location.search).get('exercise');
-const VIEWER_VERSION='clean-1';
+const VIEWER_VERSION='touch-1';
 const allowed=new Set(['incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
 function face(points,color){if(points.length<3)return;let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));const shade=.6+.39*Math.max(0,dot(normal,light))+.09*Math.max(0,dot(normal,camera));let depth=points.reduce((s,p)=>s+dot(sub(p,center),camera),0)/points.length;faces.push({points,color:color.map(x=>Math.round(clamp(x*shade,0,255))),depth});}
 function basis(a,b){const axis=unit(sub(b,a));let e=unit(sub([1,0,0],mul(axis,dot([1,0,0],axis))));if(Math.hypot(...e)<.1)e=unit(sub([0,1,0],mul(axis,dot([0,1,0],axis))));return [axis,e,cross(axis,e)]}
@@ -169,9 +169,41 @@ function updateFormNote(){const notes={good:'Controlled example: lower under con
 $('form').addEventListener('change',e=>{if(!data||!data.poses[e.target.value])return;pause();form=e.target.value;frame=0;updateFormNote();render()});
 $('equipment').addEventListener('click',()=>{equipment=!equipment;$('equipment').setAttribute('aria-pressed',String(equipment));render()});
 $('rotate').addEventListener('input',e=>setAngle(Number(e.target.value)*Math.PI/180));document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>setAngle(Number(b.dataset.angle))));
-canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,angle};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)setAngle(drag.angle+(e.clientX-drag.x)*.012)});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);
+// Standalone: native vertical scrolling. Embedded (same origin): a touch
+// starting inside an iframe does not reliably chain to its parent dialog.
+function embeddedScrollTarget(){
+  try{return window.frameElement?.closest('dialog[open]')||null}catch{return null}
+}
+function pointerY(e,target){return e.clientY+(target?window.frameElement.getBoundingClientRect().top:0)}
+canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const touch=e.pointerType==='touch',target=touch?embeddedScrollTarget():null;
+  drag={id:e.pointerId,x:e.clientX,y:pointerY(e,target),angle,axis:touch?null:'x',target,scroll:target?.scrollTop||0};
+  if(!touch||target)canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=pointerY(e,drag.target)-drag.y;
+  if(!drag.axis){
+    if(Math.hypot(dx,dy)<8)return;
+    drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+    if(drag.axis==='x'&&!canvas.hasPointerCapture(e.pointerId))canvas.setPointerCapture(e.pointerId)
+  }
+  if(drag.axis==='x')setAngle(drag.angle+dx*.012);
+  else if(drag.target)drag.target.scrollTop=drag.scroll-dy;
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null});
+// Fit an embedded viewer to its own controls to avoid a second scrolling
+// surface inside the workout dialog. Standalone pages keep their native layout.
+function fitEmbeddedFrame(){
+  try{
+    const frame=window.frameElement;if(!frame?.closest('dialog'))return;
+    const panel=document.querySelector('.viewer'),style=getComputedStyle(document.body);
+    const height=Math.ceil(panel.getBoundingClientRect().height+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+12);
+    if(height>0&&Math.abs(frame.getBoundingClientRect().height-height)>1)frame.style.height=height+'px';
+  }catch{}
+}
+new ResizeObserver(fitEmbeddedFrame).observe(document.querySelector('.viewer'));
 addEventListener('pagehide',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});new ResizeObserver(()=>render()).observe(canvas);
 function fitBody(x){let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const row of x.poses.good)for(let k=0;k<x.joints.length;k++){if(x.joints[k].startsWith('axis')||x.joints[k]==='bar')continue;for(let d=0;d<3;d++){lo[d]=Math.min(lo[d],row[k*3+d]);hi[d]=Math.max(hi[d],row[k*3+d])}}return {center:mix(lo,hi,.5),width:Math.max(1.65,hi[0]-lo[0]+.54,hi[2]-lo[2]+.6),height:Math.max(1.65,hi[1]-lo[1]+.5)}}
 function setupExercisePicker(){const picker=$('exercise-picker'),select=$('exercise-select');if(!picker||!select)return;select.value=selected||'';if(!selected||allowed.has(selected))$('exercise-title').textContent=selected?select.selectedOptions[0]?.textContent||'3D form study':'Incline barbell press';picker.hidden=window.self!==window.top;select.addEventListener('change',()=>{const u=new URL(location.href);if(select.value)u.searchParams.set('exercise',select.value);else u.searchParams.delete('exercise');u.searchParams.set('v',VIEWER_VERSION);location.assign(u.href)})}

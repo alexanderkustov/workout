@@ -8,9 +8,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;padding:8px 8px 12px;background:#171a1f;color:#f0f2f4;font:14px/1.4 system-ui,sans-serif}
 .viewer{max-width:740px;margin:auto}h1{font-size:1rem;font-weight:750;margin:0 0 4px}
-.embedded #exercise-title,.embedded .viewer-footer{display:none!important}.embedded .stage{margin-top:0}
+.embedded #exercise-title,.embedded .viewer-footer{display:none!important}.embedded .stage{margin-top:0}.embedded canvas{touch-action:pinch-zoom}
 .stage{position:relative;overflow:hidden;border:1px solid #343a43;border-radius:9px;margin:7px 0 8px;background:#1d222a}
-canvas{width:100%;height:clamp(205px,61vw,360px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+canvas{width:100%;height:clamp(205px,61vw,360px);display:block;touch-action:pan-y pinch-zoom;cursor:grab}canvas:active{cursor:grabbing}
 .hint{position:absolute;top:7px;left:9px;color:#aeb5c1;font-size:.7rem;pointer-events:none}.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:6px 0}
 button,select{font:600 .78rem system-ui,sans-serif;background:#282d35;color:#eef0f3;border:1px solid #454c56;border-radius:6px;min-height:34px;padding:5px 8px;cursor:pointer}
 button[aria-pressed=true],button.primary{background:#e5fa35;color:#151719;border-color:#e5fa35}
@@ -24,19 +24,21 @@ small,.note{color:#aeb5c1;font-size:.73rem}.note{margin:6px 0}.note strong{color
 .viewer-footer summary:focus-visible{outline:2px solid #e5fa35;outline-offset:2px}
 .viewer-footer p{margin:4px 0}
 [hidden]{display:none!important}.exercise-picker{display:flex;align-items:center;gap:8px;margin:6px 0 8px}.exercise-picker select{flex:1;min-width:0}
+.control-field{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%}.control-field select{min-width:0;max-width:100%}.rotate-field{flex:1;min-width:110px}.rotate-field input{width:100%;margin:0}.scrub input{margin:0}
+@media (pointer:coarse),(max-width:480px){button,select{min-height:44px;min-width:44px;padding:6px 8px}.controls{gap:6px}.scrub input[type=range],.rotate-field input[type=range]{min-height:44px}.control-field select{max-width:100%}.rotate-field{flex:1 1 100%}.exercise-picker select{min-width:44px}.viewer-footer summary{min-height:44px}}
 </style>
 </head><body><main class="viewer">
 <h1 id="exercise-title">3D exercise demonstration</h1>
 <div class="exercise-picker" id="exercise-picker" hidden><label for="exercise-select">Exercise</label><select id="exercise-select"><option value="">Incline barbell press (Push)</option><option value="incline-db-press">Incline dumbbell press</option><option value="hammer-strength-row">Hammer Strength seated row</option><option value="t-bar-row">T-bar row (chest-supported)</option><option value="lat-pulldown">Lat pulldown (neutral grip)</option><option value="cable-lateral">Single-arm cable lateral raise</option><option value="db-lateral">Dumbbell lateral raise</option><option value="reverse-pec-deck">Reverse pec deck</option><option value="cable-rear-delt">Cable rear-delt raise (two-arm crossover)</option><option value="cable-curl">Cable curl</option><option value="triceps-pushdown">Triceps pushdown</option><option value="db-rdl">DB Romanian deadlift (adapted bilateral floor schematic)</option><option value="seated-leg-curl">Seated leg curl</option><option value="lying-leg-curl">Lying leg curl</option><option value="kneeling-leg-curl">Unilateral kneeling leg curl (MTS-style schematic)</option><option value="db-reverse-lunge">Dumbbell reverse lunge</option><option value="v-squat">Pendulum / V-squat (machine approximation)</option><option value="single-leg-calf">Supported single-leg dumbbell calf raise</option><option value="hanging-leg-raise">Hanging leg raise</option><option value="cable-crunch">Kneeling cable crunch</option></select></div>
-<div class="stage"><canvas id="stage" role="img" aria-label="Rotatable stylized 3D exercise model"></canvas><span class="hint">Drag to rotate</span></div>
+<div class="stage"><canvas id="stage" role="img" aria-label="Rotatable stylized 3D exercise model"></canvas><span class="hint">Drag sideways to rotate</span></div>
 <p id="status" role="status">Loading motion data…</p>
 <div class="controls" aria-label="Playback">
 <button class="primary" id="play" disabled>▶ Play</button>
-<label for="speed">Speed</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
-<label for="form">Form</label><select id="form"><option value="good">Controlled example</option><option value="flare">Elbows flare</option><option value="half">Shortened range</option></select></div>
+<span class="control-field"><label for="speed">Speed</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></span>
+<span class="control-field"><label for="form">Form</label><select id="form"><option value="good">Controlled example</option><option value="flare">Elbows flare</option><option value="half">Shortened range</option></select></span></div>
 <div class="scrub"><label for="time">Frame</label><input type="range" id="time" min="0" max="107" value="0" disabled><output id="frame">1 / 108</output></div>
-<div class="controls" aria-label="Camera angle"><button data-angle="0" aria-pressed="false">Front</button><button data-angle="0.8" aria-pressed="true">3/4</button><button data-angle="1.571" aria-pressed="false">Side</button><button id="equipment" aria-pressed="true">Rack &amp; plates</button><label for="rotate">Rotate</label><input id="rotate" type="range" min="-180" max="180" value="46" aria-label="Rotate camera"></div>
+<div class="controls" aria-label="Camera angle"><button data-angle="0" aria-pressed="false">Front</button><button data-angle="0.8" aria-pressed="true">3/4</button><button data-angle="1.571" aria-pressed="false">Side</button><button id="equipment" aria-pressed="true">Rack &amp; plates</button><span class="control-field rotate-field"><label for="rotate">Rotate</label><input id="rotate" type="range" min="-180" max="180" value="46" aria-label="Rotate camera"></span></div>
 <p class="note" id="form-note"><strong>Controlled example:</strong> lower under control with the forearms beneath the bar, then press without bouncing.</p>
 
-<footer class="viewer-footer"><a href="../?v=clean-1#credits">References &amp; credits</a></footer>
-</main><script src="./viewer.js?v=clean-1" defer></script></body></html>
+<footer class="viewer-footer"><a href="../?v=touch-1#credits">References &amp; credits</a></footer>
+</main><script src="./viewer.js?v=touch-1" defer></script></body></html>
