@@ -6,8 +6,8 @@ const colors={skin:[191,200,205],top:[221,238,55],shorts:[46,51,61],shoe:[218,22
 let data=null,angle=.8,frame=0,playing=false,form='good',speed=1,equipment=true,last=0,raf=0,drag=null,faces=[],viewW=0,viewH=0,dpr=1;
 const light=unit([-.6,1,.65]);let center=[0,.72,.055],homeRig=null,bodyFit=null;let camera,right,up,scale;
 const selected=new URLSearchParams(location.search).get('exercise');
-const VIEWER_VERSION='touch-1';
-const allowed=new Set(['incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
+const VIEWER_VERSION='push-3d-1';
+const allowed=new Set(['machine-chest-press','pec-deck','overhead-cable-extension','incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
 function face(points,color){if(points.length<3)return;let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));const shade=.6+.39*Math.max(0,dot(normal,light))+.09*Math.max(0,dot(normal,camera));let depth=points.reduce((s,p)=>s+dot(sub(p,center),camera),0)/points.length;faces.push({points,color:color.map(x=>Math.round(clamp(x*shade,0,255))),depth});}
 function basis(a,b){const axis=unit(sub(b,a));let e=unit(sub([1,0,0],mul(axis,dot([1,0,0],axis))));if(Math.hypot(...e)<.1)e=unit(sub([0,1,0],mul(axis,dot([0,1,0],axis))));return [axis,e,cross(axis,e)]}
 function tube(a,b,profile,color,n=12){const [axis,e,f]=basis(a,b);const rings=profile.map(([t,rx,ry])=>{const mid=mix(a,b,t);return Array.from({length:n},(_,i)=>{const w=i*2*Math.PI/n;return add(mid,add(mul(e,rx*Math.cos(w)),mul(f,ry*Math.sin(w))))})});for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++)face([rings[k][i],rings[k][(i+1)%n],rings[k+1][(i+1)%n],rings[k+1][i]],color);face([...rings[0]].reverse(),color);face(rings.at(-1),color)}
@@ -123,8 +123,41 @@ function lowerMachine(p,h,setup){
   const gr=mix(p.gripL,p.gripR,.5),join=add(gr,[0,.06,.12]);cylinder(an,join,.006,c.steel);for(const k of ['L','R']){cylinder(join,p['grip'+k],.016,c.steel);ball(p['grip'+k],.026,.026,.026,c.plate)}
  }
 }
+function pushMachine(p,h,setup){
+ const c=colors,rail=(a,b)=>box(a,b,.065,.075,c.metal);
+ if(setup==='overhead-rope'){
+   const towerZ=-.86,anchor=[0,.18,towerZ+.13];
+   if(equipment){cableTower(0,towerZ,2.20);rail([0,.18,towerZ],anchor);ball(anchor,.042,.042,.042,c.plate)}
+   const mid=mix(p.gripL,p.gripR,.5),join=add(mid,mul(unit(sub(anchor,mid)),.18));
+   cylinder(anchor,join,.006,c.steel);ball(join,.024,.024,.024,c.steel);
+   for(const k of ['L','R']){let g=p['grip'+k];cylinder(join,g,.014,c.plate);ball(add(g,mul(unit(sub(g,join)),.045)),.023,.023,.023,c.plate)}
+   return
+ }
+ // Seated press and fly use backrests behind the torso, not the reverse-fly chest pad.
+ seat(h);
+ const axis=unit(sub(h.neck,h.hips)),rear=unit([0,axis[2],-axis[1]]);
+ const low=add(h.hips,mul(rear,.13)),high=add(h.neck,mul(rear,.14));box(low,high,.34,.085,c.pad);
+ rail([0,.055,low[2]],low);
+ if(setup==='chest-press'){
+   const y=1.67,z=.35;
+   if(equipment){
+     cableTower(-.67,-.39,1.73);
+     for(const s of [-1,1]){rail([s*.53,.05,-.36],[s*.53,y,-.36]);rail([s*.53,y,-.36],[s*.53,y,z]);rail([s*.53,.055,-.39],[s*.53,.055,.62]);}
+     rail([-.53,y,-.36],[.53,y,-.36]);
+   }
+   for(const [s,k] of [[-1,'L'],[1,'R']]){
+     const g=p['grip'+k],pivot=[s*.53,y,z],end=[s*.45,g[1],g[2]];
+     box(pivot,end,.055,.065,c.metal);cylinder(end,add(g,[-s*.075,0,0]),.023,c.steel);
+     if(equipment)cylinder(add(pivot,[-.036,0,0]),add(pivot,[.036,0,0]),.049,c.plate)
+   }
+ }else{
+   const y=h.shoulderL[1]+.62,z=h.shoulderL[2]-.02;
+   if(equipment){cableTower(0,z-.67,1.82);rail([0,.06,z-.58],[0,y+.06,z-.58]);rail([0,y+.06,z-.58],[0,y+.06,z]);rail([-.30,y+.06,z],[.30,y+.06,z]);for(const s of [-1,1])cylinder([s*.15,y-.045,z],[s*.15,y+.05,z],.052,c.plate)}
+   movingParts(p);
+ }
+}
 function machine(p){
- const h=homeRig,c=colors,setup=data.setup;if(['seated-curl','lying-curl','kneeling-curl','v-squat','single-calf','hanging','cable-crunch'].includes(setup)){lowerMachine(p,h,setup);if(data.prop==='dumbbell')dumbbells(p);return}if(setup==='incline-db')dbBench(h);
+ const h=homeRig,c=colors,setup=data.setup;if(['chest-press','pec-fly','overhead-rope'].includes(setup)){pushMachine(p,h,setup);return}if(['seated-curl','lying-curl','kneeling-curl','v-squat','single-calf','hanging','cable-crunch'].includes(setup)){lowerMachine(p,h,setup);if(data.prop==='dumbbell')dumbbells(p);return}if(setup==='incline-db')dbBench(h);
  if(setup==='iso-row'){
   seat(h);chestPad(h);standingPlatform(h);
   for(const [s,k] of [[-1,'L'],[1,'R']]){

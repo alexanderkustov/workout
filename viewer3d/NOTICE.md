@@ -5,6 +5,9 @@ The stylized mannequin, equipment approximations and CPU Canvas renderer are loc
 | Local asset | Upstream clip |
 |---|---|
 | poses.json | data/clips/barbell-incline-bench-press-male.bin |
+| data/machine-chest-press.json | data/clips/machine-chest-press-male.bin (adapted to a horizontal converging press, fixed-length arm IK) |
+| data/pec-deck.json | data/clips/machine-pec-fly-male.bin |
+| data/overhead-cable-extension.json | data/clips/cable-rope-overhead-tricep-extension-male.bin (local low-pulley rope geometry) |
 | data/incline-db-press.json | data/clips/dumbbell-incline-bench-press-male.bin |
 | data/hammer-strength-row.json | data/clips/hammer-strength-iso-lateral-row-male.bin |
 | data/t-bar-row.json | data/clips/chest-supported-t-bar-row-male.bin |
