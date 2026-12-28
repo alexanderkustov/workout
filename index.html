@@ -442,46 +442,46 @@ for(const [id,{box}] of days){
 const muscleMaps={
   "incline barbell press": {
     "title": "Incline barbell press",
-    "pose": "original",
+    "pose": "pushIncline",
     "view": [
-      220,
       0,
-      590,
-      750
+      0,
+      627,
+      610
     ],
     "muscles": [
       [
         "Upper chest",
         "Primary emphasis · clavicular pectoralis major",
         true,
-        548,
-        320,
-        723,
-        257,
-        658,
-        278
+        347,
+        258,
+        367,
+        206,
+        366,
+        229
       ],
       [
         "Front delts",
         "Assisting · anterior deltoid",
         false,
-        415,
-        310,
-        300,
-        255,
-        351,
-        285
+        288,
+        260,
+        175,
+        355,
+        233,
+        316
       ],
       [
         "Triceps",
         "Assisting · elbow extension",
         false,
-        324,
-        421,
-        264,
-        475,
-        288,
-        438
+        238,
+        282,
+        167,
+        258,
+        199,
+        266
       ]
     ],
     "cue": "Keep the shoulder blades supported and lower the bar under control.",
@@ -492,11 +492,11 @@ const muscleMaps={
   },
   "machine chest press": {
     "title": "Machine chest press",
-    "pose": "sheet",
+    "pose": "pushChest",
     "view": [
       0,
-      140,
-      565,
+      0,
+      627,
       610
     ],
     "muscles": [
@@ -504,34 +504,34 @@ const muscleMaps={
         "Chest",
         "Primary · pectoralis major",
         true,
-        292,
-        363,
-        435,
-        260,
-        370,
-        306
+        345,
+        222,
+        430,
+        126,
+        395,
+        167
       ],
       [
         "Front delts",
         "Assisting · anterior deltoid",
         false,
-        204,
-        334,
-        85,
-        275,
-        140,
-        291
+        283,
+        199,
+        237,
+        124,
+        254,
+        166
       ],
       [
         "Triceps",
         "Assisting · elbow extension",
         false,
-        126,
-        391,
-        56,
-        508,
-        91,
-        457
+        424,
+        243,
+        555,
+        315,
+        478,
+        289
       ]
     ],
     "cue": "Set the seat so the handles are near mid-chest. Keep your wrists stacked and press without shrugging.",
@@ -539,35 +539,35 @@ const muscleMaps={
   },
   "db lateral raise": {
     "title": "DB lateral raise",
-    "pose": "sheet",
+    "pose": "pushLateral",
     "view": [
-      570,
       0,
-      680,
-      490
+      0,
+      840,
+      840
     ],
     "muscles": [
       [
         "Side delts",
         "Primary · lateral deltoid",
         true,
-        810,
-        184,
-        671,
-        89,
-        737,
-        131
+        328,
+        164,
+        234,
+        93,
+        277,
+        125
       ],
       [
         "Upper traps",
         "Assisting · upward rotation of the shoulder blade",
         false,
-        866,
-        161,
-        1100,
-        78,
-        992,
-        95
+        449,
+        143,
+        550,
+        85,
+        495,
+        109
       ]
     ],
     "cue": "Lead with the elbows, keep a soft bend and lift to around shoulder height without swinging.",
@@ -578,35 +578,35 @@ const muscleMaps={
   },
   "pec deck": {
     "title": "Pec deck",
-    "pose": "sheet",
+    "pose": "pushPec",
     "view": [
       0,
-      140,
-      565,
-      610
+      0,
+      627,
+      637
     ],
     "muscles": [
       [
         "Chest",
         "Primary · pectoralis major",
         true,
-        282,
-        373,
-        435,
-        260,
-        370,
-        306
+        310,
+        202,
+        376,
+        117,
+        354,
+        164
       ],
       [
         "Front delts",
         "Assisting · horizontal adduction",
         false,
-        204,
-        334,
-        85,
-        275,
-        140,
-        291
+        244,
+        205,
+        181,
+        114,
+        207,
+        160
       ]
     ],
     "cue": "Keep a gentle bend in the elbows and bring the arms together; control the stretch on the way back.",
@@ -614,24 +614,24 @@ const muscleMaps={
   },
   "overhead cable triceps extension": {
     "title": "Overhead cable triceps extension",
-    "pose": "sheet",
+    "pose": "pushTriceps",
     "view": [
-      1320,
       0,
-      390,
-      570
+      0,
+      627,
+      643
     ],
     "muscles": [
       [
         "Triceps",
         "Primary · all three heads, with long head emphasised at length",
         true,
-        1437,
-        153,
-        1350,
-        280,
-        1377,
-        211
+        488,
+        119,
+        573,
+        155,
+        526,
+        137
       ]
     ],
     "cue": "Keep the upper arms high and relatively still; bend the elbows for a controlled stretch, then extend without arching your lower back.",
@@ -1821,7 +1821,7 @@ if(location.hash==='#credits'){
   const credits=document.getElementById('credits');credits.open=true;
   requestAnimationFrame(()=>credits.scrollIntoView({block:'start'}));
 }
-const poses={original:{href:'assets/figure.png',width:1122,height:1402},sheet:{href:'assets/push-poses.png',width:1774,height:887},pull:{href:'assets/pull-poses.png',width:1536,height:1024},quad:{href:'assets/quad-poses.webp',width:1536,height:1024},upper1:{href:'assets/upper-poses-1.webp',width:1312,height:1199},upper2:{href:'assets/upper-poses-2.webp',width:1312,height:1199},lower1:{href:'assets/lower-poses-1.webp',width:1199,height:1312},lower2:{href:'assets/lower-poses-2.webp',width:1774,height:887}};
+const poses={pushIncline:{href:'assets/push-incline-barbell.webp',width:627,height:610},pushChest:{href:'assets/push-machine-chest-press.webp',width:627,height:610},pushLateral:{href:'assets/push-db-lateral.webp',width:840,height:840},pushPec:{href:'assets/push-pec-deck.webp',width:627,height:637},pushTriceps:{href:'assets/push-overhead-cable-extension.webp',width:627,height:643},original:{href:'assets/figure.png',width:1122,height:1402},sheet:{href:'assets/push-poses.png',width:1774,height:887},pull:{href:'assets/pull-poses.png',width:1536,height:1024},quad:{href:'assets/quad-poses.webp',width:1536,height:1024},upper1:{href:'assets/upper-poses-1.webp',width:1312,height:1199},upper2:{href:'assets/upper-poses-2.webp',width:1312,height:1199},lower1:{href:'assets/lower-poses-1.webp',width:1199,height:1312},lower2:{href:'assets/lower-poses-2.webp',width:1774,height:887}};
 const muscleModal=document.getElementById('muscle-modal');
 const figure=document.getElementById('muscle-figure');
 const svgNS='http://www.w3.org/2000/svg';
