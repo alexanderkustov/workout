@@ -39,18 +39,18 @@ Five-day Push / Pull / Legs / Upper / Lower rotation, prioritising upper chest, 
 | Exercise | Sets × reps | Load / progression | Rest |
 |---|---:|---|---:|
 | Pull-ups | 3 × 6–8 | Bodyweight; target 8/8/8 strict | 3 min |
-| One-arm DB row | 3 × 8–10/side | 35 kg | 2 min after both sides |
-| Neutral-grip lat pulldown | 2 × 10–12 | 59 kg on comparable stack | 2 min |
-| Rope face pull | 2 × 15–20 | 55 lb (~25 kg) on comparable stack | 60–90 s |
+| One-arm DB row | 3 × 8–10/side | 40 kg if full range stays strict; 35 kg fallback | 2 min after both sides |
+| Neutral-grip lat pulldown | 2 × 10–12 | 40 kg on current comparable pulley; recalibrate on unfamiliar equipment | 2 min |
+| Rope face pull | 2 × 15–20 | 24 kg on current comparable stack | 60–90 s |
 | Incline DB curl | 3 × 10–12 | 12.5 kg | 90 s |
-| DB hammer curl | 2 × 12–15 | 15 kg | 75–90 s |
+| DB hammer curl | 2 × 12–15 | 14 kg/hand | 75–90 s |
 
 **Pull-up warm-up:** 8 light pulldowns or assisted pull-ups, 5 scapular pull-ups, 3 strict bodyweight pull-ups; rest 2 minutes before working sets.
 
-- Rows: keep torso still, target 10/10/10. Use straps if grip is limiting; chest-supported row is a like-for-like option if lower-back fatigue affects bracing.
-- Pulldown: aim for 12/12 without rocking.
+- Rows: keep torso still, target 10/10/10 at 40 kg only if full range and control are retained; return to 35 kg otherwise. Use straps if grip is limiting; chest-supported row is a like-for-like option if lower-back fatigue affects bracing.
+- Pulldown: use the same neutral grip and current pulley for both sets; aim for 12/12 at 40 kg without rocking. Different stack or dual-pulley setups are not comparable.
 - Face pulls: pull to eye level, reduce load if 15 clean reps are not possible.
-- Incline curls: cap first set at 12 and work towards 12/12/12. Hammer curls: 15/15.
+- Incline curls: standardise all three sets at 12.5 kg/hand, cap first set at 12 and work towards 12/12/12. Hammer curls: hold 14 kg/hand and confirm 15/15 with 1–2 RIR before increasing.
 
 ## Day 3 — Quad Legs + Core
 
