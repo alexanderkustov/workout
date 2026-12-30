@@ -154,8 +154,10 @@ footer.shell{padding-inline:24px}
 .footer-status{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:8px 0;color:var(--muted);font-size:.78rem;line-height:1.5}
 .footer-status code{font:inherit;color:var(--text);overflow-wrap:anywhere}
 #screen-controls{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:8px 0}
+.utility-button{border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);font:700 .78rem/1.2 system-ui,sans-serif;padding:9px 10px;min-height:44px;cursor:pointer;white-space:nowrap}
+.utility-button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #wake-lock-toggle[aria-pressed=true]{background:var(--accent);color:#121417;border-color:var(--accent)}
-#refresh-build,#wake-lock-toggle{min-height:44px}
+@media print{.utility-button,#screen-controls,.footer-status{display:none!important}}
 #wake-lock-state{font-size:.78rem;color:var(--muted)}
 </style>
 </head>
@@ -171,8 +173,8 @@ footer.shell{padding-inline:24px}
 {{ workout_plan | markdownify }}
 </main>
 <footer class="shell"><div class="footer-actions"><a href="https://github.com/alexanderkustov/workout">GitHub</a><a href="https://github.com/alexanderkustov/workout/blob/main/README.md">View source</a><button type="button" class="install-app" id="install-app" aria-controls="install-help" aria-expanded="false" hidden>＋ Install app</button></div>
-<div id="screen-controls"><button type="button" class="install-app" id="wake-lock-toggle" aria-pressed="false" hidden>Keep screen on</button><span id="wake-lock-state" role="status">Off</span></div>
-<div class="footer-status"><span>Version <code id="build-version">{{ build_version | strip }}</code></span><span id="offline-state" role="status">Preparing offline pack…</span><button type="button" class="install-app" id="refresh-build" hidden>Refresh app</button></div>
+<div id="screen-controls"><button type="button" class="utility-button" id="wake-lock-toggle" aria-pressed="false" hidden>Keep screen on</button><span id="wake-lock-state" role="status">Off</span></div>
+<div class="footer-status"><span>Version <code id="build-version">{{ build_version | strip }}</code></span><span id="offline-state" role="status">Preparing offline pack…</span><button type="button" class="utility-button" id="refresh-build" hidden>Refresh app</button></div>
 <div class="install-help" id="install-help" hidden><strong>Add Workout to your home screen</strong><br>On Android, open this page in Chrome, tap ⋮ → <strong>Add to Home screen</strong> (or <strong>Install app</strong>), then confirm. If you opened it inside another app, use its Open in browser option.</div>
 <details class="app-credits" id="credits"><summary>References &amp; credits</summary>
 <p>Markers show approximate muscle locations, not measured activation percentages. Anatomy illustrations and 3D movement guides are simplified demonstrations, not motion capture; equipment geometry varies.</p>
