@@ -1,6 +1,2 @@
-{%- assign workout_revision = site.github.build_revision | default: "" -%}
-{%- if workout_revision != "" -%}
-v{{- workout_revision | slice: 0, 12 -}}
-{%- else -%}
+{%- comment -%}One timestamp from Jekyll's site-wide build context. This changes on every deployment, including same-day rebuilds. {%- endcomment -%}
 v{{- site.time | date: "%Y.%m.%d-%H%M%S" -}}
-{%- endif -%}
