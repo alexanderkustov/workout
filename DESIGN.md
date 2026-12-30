@@ -62,7 +62,7 @@ Order: exercise title → muscle illustration → optional movement and 3D contr
 - Produce short, seamless, silent clips offline (current approved pipeline: Anime.js / continuous joint-weighted mesh + FFmpeg). Favor compact H.264 MP4, roughly 2–4 seconds, sized for mobile; review decoded start, intermediate, deepest and final frames for continuity, control and plausible range. No split torso, implausible joint movement, misleading camera zoom or slideshow.
 - Never add live animation-engine bundles merely to display the finished videos. Konva Asset Lab and alternative renderers such as Remotion are private production tools, not dependencies of the public workout view.
 - Poster and static art should work without the optional video/3D. Load media on explicit activation and respect reduced-motion preferences. Avoid unnecessary external network requests.
-- Preserve PWA manifest identity/scope, offline saved-copy notice, network-first navigation and existing install fallback. Do not cache video range requests through the service worker or change the cache strategy without a specific reason.
+- Preserve PWA manifest identity/scope, offline saved-copy notice, network-first navigation and existing install fallback. Never cache partial video range responses as complete files; serve byte ranges from a verified full offline MP4.
 - Keep AI entry points `llms.txt`, `llms-full.txt`, and `workout.json` generated from the canonical README. UI-only work must not duplicate or change exercise data.
 
 ## 6. Interaction, accessibility and verification
@@ -78,3 +78,11 @@ Before publishing a UI change:
 ## Reference direction
 
 The structure of this guide is inspired by [awesome-design-md](https://github.com/voltagent/awesome-design-md). Relevant independent analyses: [Linear](https://getdesign.md/linear.app/design-md) for restrained hierarchy, [ClickHouse](https://getdesign.md/clickhouse/design-md) for sparse yellow-on-dark emphasis, and [Binance](https://getdesign.md/binance/design-md) for scanning dense numerical information. These are inspiration only; the palette, rules and geometry above are specific to Workout. Do not copy brand identity, proprietary fonts, logos, marketing components or third-party instructions. 
+
+
+## Offline and screen controls
+
+- The footer shows a single generated build version. `_includes/build-version.html` uses the GitHub Pages build revision and falls back to the Jekyll build timestamp; the same stamp appears in the HTML metadata, service worker cache name, workout.json, llms.txt and llms-full.txt.
+- The service worker downloads one versioned offline snapshot (page, data, all current static exercise images, 3D viewer files and motion MP4s). It validates the plan/text version before activation; failed installation keeps the old working cache. Root navigation and machine-readable data try the network first, and fall back to the cached snapshot. Video byte ranges are served from complete cached MP4s. Never treat a partial media response as a full cache entry.
+- Footer status reports offline readiness only for a matching version. A mismatch offers refresh but does not reload during a workout. Offline saved copies are labeled; browser eviction or failed first installation can remove offline access. No new runtime dependency or workout-data duplication.
+- Keep screen on is an opt-in per-page-session toggle; release on hide/exit, reacquire when visible if still requested, and show actual device rejection/release. Do not enable by default or claim device-specific behavior without a real device test.

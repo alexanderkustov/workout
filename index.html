@@ -1,12 +1,15 @@
 ---
 layout: null
 ---
+{%- capture build_version -%}{% include build-version.html %}{%- endcapture %}
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#141619">
+<meta name="workout-version" content="{{ build_version | strip }}">
+<script defer src="./pwa.js?v={{ build_version | strip }}"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="alternate" type="text/plain" href="./llms.txt" title="AI-readable workout guide">
@@ -147,6 +150,13 @@ footer.shell{padding-inline:24px}
  .enhanced .day .compact-rest::before{content:none}
  .compact-load-detail{font-size:.67rem}
 }
+/* Compact footer controls: no fixed header or gym-floor row changes. */
+.footer-status{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:8px 0;color:var(--muted);font-size:.78rem;line-height:1.5}
+.footer-status code{font:inherit;color:var(--text);overflow-wrap:anywhere}
+#screen-controls{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:8px 0}
+#wake-lock-toggle[aria-pressed=true]{background:var(--accent);color:#121417;border-color:var(--accent)}
+#refresh-build,#wake-lock-toggle{min-height:44px}
+#wake-lock-state{font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -161,6 +171,8 @@ footer.shell{padding-inline:24px}
 {{ workout_plan | markdownify }}
 </main>
 <footer class="shell"><div class="footer-actions"><a href="https://github.com/alexanderkustov/workout">GitHub</a><a href="https://github.com/alexanderkustov/workout/blob/main/README.md">View source</a><button type="button" class="install-app" id="install-app" aria-controls="install-help" aria-expanded="false" hidden>＋ Install app</button></div>
+<div id="screen-controls"><button type="button" class="install-app" id="wake-lock-toggle" aria-pressed="false" hidden>Keep screen on</button><span id="wake-lock-state" role="status">Off</span></div>
+<div class="footer-status"><span>Version <code id="build-version">{{ build_version | strip }}</code></span><span id="offline-state" role="status">Preparing offline pack…</span><button type="button" class="install-app" id="refresh-build" hidden>Refresh app</button></div>
 <div class="install-help" id="install-help" hidden><strong>Add Workout to your home screen</strong><br>On Android, open this page in Chrome, tap ⋮ → <strong>Add to Home screen</strong> (or <strong>Install app</strong>), then confirm. If you opened it inside another app, use its Open in browser option.</div>
 <details class="app-credits" id="credits"><summary>References &amp; credits</summary>
 <p>Markers show approximate muscle locations, not measured activation percentages. Anatomy illustrations and 3D movement guides are simplified demonstrations, not motion capture; equipment geometry varies.</p>
@@ -188,7 +200,6 @@ footer.shell{padding-inline:24px}
 (()=>{
   const button=document.getElementById('install-app');
   const help=document.getElementById('install-help');
-  const offline=document.getElementById('offline-notice');
   let deferred=null, installed=false;
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   function refresh(){
@@ -215,15 +226,6 @@ footer.shell{padding-inline:24px}
     }catch{showHelp(true);}
     finally{button.disabled=false;}
   });
-  // Keep the latest plan online. Only report an offline copy when the worker or browser says so.
-  const cachedCopy=document.documentElement.dataset.savedCopy==='true';
-  function refreshOffline(){offline.hidden=!cachedCopy&&navigator.onLine!==false;}
-  window.addEventListener('online',refreshOffline);
-  window.addEventListener('offline',refreshOffline);
-  refreshOffline();
-  if('serviceWorker' in navigator&&window.isSecureContext){
-    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
-  }
 })();
 </script>
 <script>

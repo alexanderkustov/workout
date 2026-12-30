@@ -1,4 +1,10 @@
+---
+layout: null
+---
+{%- capture build_version -%}{% include build-version.html %}{%- endcapture %}
 # Classic Physique Training Plan
+
+Version: {{ build_version | strip }}
 
 > Five-session rotating workout plan. Rest days pause the rotation. Reference loads are equipment-specific, not logged results or universal prescriptions.
 

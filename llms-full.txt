@@ -1,4 +1,7 @@
 ---
 layout: null
 ---
-{%- include_relative README.md -%}
+{%- capture build_version -%}{% include build-version.html %}{%- endcapture %}
+Version: {{ build_version | strip }}
+
+{% include_relative README.md %}

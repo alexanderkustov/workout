@@ -1,12 +1,14 @@
 ---
 layout: null
 ---
+{%- capture build_version -%}{% include build-version.html %}{%- endcapture %}
 {%- capture plan -%}{% include_relative README.md %}{%- endcapture -%}
 {%- capture newline %}
 {% endcapture -%}
 {%- assign sections = plan | split: "## Day " -%}
 {
 "schema_version":1,
+"version":{{ build_version | strip | jsonify }},
 "source":"https://github.com/alexanderkustov/workout/blob/main/README.md",
 "plan_type":"rotation, not calendar or completed workout log",
 "training_rules_markdown":{{ sections.first | strip | jsonify }},
