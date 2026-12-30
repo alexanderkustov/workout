@@ -6,8 +6,8 @@ const colors={skin:[191,200,205],top:[221,238,55],shorts:[46,51,61],shoe:[218,22
 let data=null,angle=.8,frame=0,playing=false,form='good',speed=1,equipment=true,last=0,raf=0,drag=null,faces=[],viewW=0,viewH=0,dpr=1;
 const light=unit([-.6,1,.65]);let center=[0,.72,.055],homeRig=null,bodyFit=null;let camera,right,up,scale;
 const selected=new URLSearchParams(location.search).get('exercise');
-const VIEWER_VERSION='push-3d-1';
-const allowed=new Set(['machine-chest-press','pec-deck','overhead-cable-extension','incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
+const VIEWER_VERSION='pull-3d-1';
+const allowed=new Set(['pull-up','one-arm-db-row','rope-face-pull','incline-db-curl','db-hammer-curl','machine-chest-press','pec-deck','overhead-cable-extension','incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
 function face(points,color){if(points.length<3)return;let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));const shade=.6+.39*Math.max(0,dot(normal,light))+.09*Math.max(0,dot(normal,camera));let depth=points.reduce((s,p)=>s+dot(sub(p,center),camera),0)/points.length;faces.push({points,color:color.map(x=>Math.round(clamp(x*shade,0,255))),depth});}
 function basis(a,b){const axis=unit(sub(b,a));let e=unit(sub([1,0,0],mul(axis,dot([1,0,0],axis))));if(Math.hypot(...e)<.1)e=unit(sub([0,1,0],mul(axis,dot([0,1,0],axis))));return [axis,e,cross(axis,e)]}
 function tube(a,b,profile,color,n=12){const [axis,e,f]=basis(a,b);const rings=profile.map(([t,rx,ry])=>{const mid=mix(a,b,t);return Array.from({length:n},(_,i)=>{const w=i*2*Math.PI/n;return add(mid,add(mul(e,rx*Math.cos(w)),mul(f,ry*Math.sin(w))))})});for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++)face([rings[k][i],rings[k][(i+1)%n],rings[k+1][(i+1)%n],rings[k+1][i]],color);face([...rings[0]].reverse(),color);face(rings.at(-1),color)}
@@ -157,7 +157,20 @@ function pushMachine(p,h,setup){
  }
 }
 function machine(p){
- const h=homeRig,c=colors,setup=data.setup;if(['chest-press','pec-fly','overhead-rope'].includes(setup)){pushMachine(p,h,setup);return}if(['seated-curl','lying-curl','kneeling-curl','v-squat','single-calf','hanging','cable-crunch'].includes(setup)){lowerMachine(p,h,setup);if(data.prop==='dumbbell')dumbbells(p);return}if(setup==='incline-db')dbBench(h);
+ const h=homeRig,c=colors,setup=data.setup;
+ if(setup==='one-arm-row'){
+  box([-.17,.46,-.80],[-.17,.46,.51],.32,.095,c.pad);
+  if(equipment){for(const z of [-.65,.36]){box([-.17,.04,z],[-.17,.41,z],.07,.075,c.metal);box([-.42,.04,z],[.08,.04,z],.075,.075,c.metal)}}
+  dumbbells(p);return
+ }
+ if(setup==='face-pull'){
+  const anchor=[0,1.58,.93],gr=mix(p.gripL,p.gripR,.5),join=add(gr,[0,0,.11]);
+  if(equipment){cableTower(0,1.04,2.19);box(anchor,[0,1.58,1.04],.065,.065,c.metal)}
+  cylinder(anchor,join,.006,c.steel);
+  for(const k of ['L','R']){cylinder(join,p['grip'+k],.016,c.plate);ball(p['grip'+k],.029,.029,.029,c.steel)}
+  return
+ }
+ if(['chest-press','pec-fly','overhead-rope'].includes(setup)){pushMachine(p,h,setup);return}if(['seated-curl','lying-curl','kneeling-curl','v-squat','single-calf','hanging','cable-crunch'].includes(setup)){lowerMachine(p,h,setup);if(data.prop==='dumbbell')dumbbells(p);return}if(setup==='incline-db')dbBench(h);
  if(setup==='iso-row'){
   seat(h);chestPad(h);standingPlatform(h);
   for(const [s,k] of [[-1,'L'],[1,'R']]){

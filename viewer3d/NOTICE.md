@@ -35,3 +35,7 @@ The originating motion data copyright (c) 2026 Mustafa Cihat Aykaş; MIT license
 
 One data file loads on demand for the selected exercise; the original incline barbell path remains the default. The viewer renders 3D geometry projected into a 2D canvas without WebGL. Rotation, playback, seeking and form comparison work on each supported motion. It starts paused and is unloaded when dismissed. The canonical workout plan and comic illustrations remain unchanged. No network requests to upstream are made by the viewer; only the optional attribution link leads there.
 
+
+### Pull-day original schematic paths
+
+The pull-up, bench-supported one-arm dumbbell row, rope face pull, incline dumbbell curl and dumbbell hammer curl demonstrate original procedural joint paths built with the existing local mannequin and fixed-length arm geometry. The neutral-grip lat pulldown uses the previously credited upstream clip. These are animated form guides, not recordings of athletes or precise biomechanical measurements; equipment and joint range are schematic. All six retain their separate comic muscle maps.
