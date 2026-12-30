@@ -39,3 +39,6 @@ One data file loads on demand for the selected exercise; the original incline ba
 ### Pull-day original schematic paths
 
 The pull-up, bench-supported one-arm dumbbell row, rope face pull, incline dumbbell curl and dumbbell hammer curl demonstrate original procedural joint paths built with the existing local mannequin and fixed-length arm geometry. The neutral-grip lat pulldown uses the previously credited upstream clip. These are animated form guides, not recordings of athletes or precise biomechanical measurements; equipment and joint range are schematic. All six retain their separate comic muscle maps.
+
+
+The six Pull-day MP4 loops render the same controlled schematic joint paths with the workout app's 3D renderer (72 frames, 20 fps, silent H.264). They are not recorded exercise footage. The neutral-grip lat pulldown retains its existing TalktoFit-derived data and attribution; the five other Pull routines are original schematic paths.
