@@ -6,8 +6,8 @@ const colors={skin:[191,200,205],top:[221,238,55],shorts:[46,51,61],shoe:[218,22
 let data=null,angle=.8,frame=0,playing=false,form='good',speed=1,equipment=true,last=0,raf=0,drag=null,faces=[],viewW=0,viewH=0,dpr=1;
 const light=unit([-.6,1,.65]);let center=[0,.72,.055],homeRig=null,bodyFit=null;let camera,right,up,scale;
 const selected=new URLSearchParams(location.search).get('exercise');
-const VIEWER_VERSION='pull-3d-1';
-const allowed=new Set(['pull-up','one-arm-db-row','rope-face-pull','incline-db-curl','db-hammer-curl','machine-chest-press','pec-deck','overhead-cable-extension','incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','single-leg-calf','hanging-leg-raise','cable-crunch']);
+const VIEWER_VERSION='quad-3d-1';
+const allowed=new Set(['incline-leg-press','leg-extension','pull-up','one-arm-db-row','rope-face-pull','incline-db-curl','db-hammer-curl','machine-chest-press','pec-deck','overhead-cable-extension','incline-db-press','hammer-strength-row','t-bar-row','lat-pulldown','cable-lateral','db-lateral','reverse-pec-deck','cable-rear-delt','cable-curl','triceps-pushdown','db-rdl','seated-leg-curl','lying-leg-curl','kneeling-leg-curl','db-reverse-lunge','v-squat','plank','single-leg-calf','hanging-leg-raise','cable-crunch']);
 function face(points,color){if(points.length<3)return;let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));const shade=.6+.39*Math.max(0,dot(normal,light))+.09*Math.max(0,dot(normal,camera));let depth=points.reduce((s,p)=>s+dot(sub(p,center),camera),0)/points.length;faces.push({points,color:color.map(x=>Math.round(clamp(x*shade,0,255))),depth});}
 function basis(a,b){const axis=unit(sub(b,a));let e=unit(sub([1,0,0],mul(axis,dot([1,0,0],axis))));if(Math.hypot(...e)<.1)e=unit(sub([0,1,0],mul(axis,dot([0,1,0],axis))));return [axis,e,cross(axis,e)]}
 function tube(a,b,profile,color,n=12){const [axis,e,f]=basis(a,b);const rings=profile.map(([t,rx,ry])=>{const mid=mix(a,b,t);return Array.from({length:n},(_,i)=>{const w=i*2*Math.PI/n;return add(mid,add(mul(e,rx*Math.cos(w)),mul(f,ry*Math.sin(w))))})});for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++)face([rings[k][i],rings[k][(i+1)%n],rings[k+1][(i+1)%n],rings[k+1][i]],color);face([...rings[0]].reverse(),color);face(rings.at(-1),color)}
@@ -36,7 +36,7 @@ function barbellBench(p){
  box([-.68,.05,.46],[.68,.05,.46],.075,.075,c.metal);
 }
 function modelBody(p){
- const c=colors;
+ const c=data.setup==='floor-plank'?{...colors,shorts:[91,100,112]}:colors;
  // Lower body and torso: deliberately schematic, coloured like the app.
  ball(p.hips,.16,.10,.12,c.shorts);
  for(const k of ['L','R']){
@@ -108,6 +108,21 @@ function lowerMachine(p,h,setup){
   pad([0,1.11,.39],[0,1.11,.75],.53,.09);rail([0,.05,.67],[0,1.07,.67]);
   if(equipment){rail([-.13,.05,-.03],[-.13,.44,-.03]);rail([-.38,.05,.04],[.44,.05,.04]);rail([.35,.06,.04],[.35,.76,.04]);rail([.35,.76,.04],[.13,.76,.04]);for(const k of ['L','R'])cylinder(add(h['grip'+k],[0,-.08,0]),add(h['grip'+k],[0,.08,0]),.018,c.steel)}
   roller(1,'R');
+ }else if(setup==='true-v-squat'){
+  // Fixed rear pivot and rigid padded yoke. Back pad tracks the same rigid body.
+  const a=mix(h.heelL,h.heelR,.5),b=mix(h.toeL,h.toeR,.5);
+  pad([0,.03,a[2]-.14],[0,.03,b[2]+.11],.68,.05);
+  rail([-.54,.035,-.82],[.54,.035,-.82]);rail([-.54,.035,.61],[.54,.035,.61]);
+  const trunk=unit(sub(p.neck,p.hips)),rear=unit([0,trunk[2],-trunk[1]]),lo=add(p.hips,mul(rear,.14)),hi=add(p.neck,mul(rear,.14));
+  pad(lo,hi,.37,.095);
+  for(const [sign,k] of [[-1,'L'],[1,'R']]){
+   const sh=p['shoulder'+k],gr=p['grip'+k],pivot=[sign*.48,.25,-.66],brace=add(lo,[sign*.44,0,0]),top=add(hi,[sign*.22,0,0]);
+   pad(add(sh,add(mul(trunk,.05),mul(rear,.12))),add(sh,add(mul(trunk,.05),mul(rear,-.06))),.14,.09);
+   cylinder(add(gr,[-.055,0,0]),add(gr,[.055,0,0]),.022,c.steel); rail(add(sh,[sign*.11,.055,-.04]),add(gr,[sign*.055,0,0]));
+   if(equipment){rail([sign*.48,.035,-.66],pivot);cylinder(add(pivot,[-.04,0,0]),add(pivot,[.04,0,0]),.07,c.steel);
+   rail(pivot,brace);rail(brace,top);rail(top,add(sh,[sign*.09,.05,-.04]));
+   const axle=add(mix(pivot,brace,.8),[sign*.06,0,0]);cylinder(add(axle,[sign*.01,0,0]),add(axle,[sign*.13,0,0]),.18,c.plate);}
+  }
  }else if(setup==='v-squat'){
   const a=mix(h.heelL,h.heelR,.5),b=mix(h.toeL,h.toeR,.5);pad(add(a,[0,-.07,-.09]),add(b,[0,-.07,.10]),.69,.09);rail([0,.07,b[2]],add(a,[0,-.09,0]));const trunk=unit(sub(p.neck,p.hips)),rear=unit([0,trunk[2],-trunk[1]]),lo=add(p.hips,mul(rear,.14)),hi=add(p.neck,mul(rear,.14));pad(lo,hi,.37,.095);
   for(const [sign,k] of [[-1,'L'],[1,'R']]){const sh=p['shoulder'+k],gr=p['grip'+k],pivot=[sign*.54,1.38,-.72];pad(add(sh,[0,.075,-.16]),add(sh,[0,.075,.04]),.14,.09);cylinder(add(gr,[0,0,-.10]),add(gr,[0,0,.10]),.024,c.steel);if(equipment){rail([sign*.54,.05,-.72],pivot);rail(pivot,add(hi,[sign*.39,0,0]));rail(add(hi,[sign*.39,0,0]),add(sh,[sign*.1,.075,-.04]));cylinder(add(hi,[sign*.41,0,0]),add(hi,[sign*.47,0,0]),.17,c.plate)}}
@@ -156,8 +171,39 @@ function pushMachine(p,h,setup){
    movingParts(p);
  }
 }
+function pressExtensionMachine(p,h,setup){
+ const c=colors;
+ const P=(x,y,w=0)=>[w,(500-y)/270,(x-224)/270];
+ const rail=(a,b)=>box(a,b,.052,.058,c.metal);
+ const pad=(a,b,w=.34,d=.068)=>box(a,b,w,d,c.pad);
+ if(setup==='incline-leg-press'){
+   // Machine frame and seat remain fixed.
+   pad(P(127,218),P(218,364),.40,.08);
+   pad(P(209,385),P(277,385),.40,.072);
+   const ankle=mix(p.ankleL,p.ankleR,.5),toe=mix(p.toeL,p.toeR,.5),heel=mix(p.heelL,p.heelR,.5),axis=unit(sub(toe,heel)),normal=unit([0,-axis[2],axis[1]]);
+   // Sole against footboard, translated with fixed foot orientation.
+   const plate=add(ankle,mul(normal,.075));
+   pad(add(plate,mul(axis,-.22)),add(plate,mul(axis,.26)),.53,.055);
+   if(equipment)for(const s of [-1,1]){
+     rail(P(322,465,s*.34),P(590,197,s*.34));rail(P(100,480,s*.34),P(625,480,s*.34));rail(P(550,480,s*.34),P(590,197,s*.34));rail(P(144,480,s*.20),P(173,294,s*.20));
+     const mount=add(ankle,[s*.34,-32/270,60/270]);rail(add(plate,[s*.26,0,0]),mount);
+     cylinder(add(mount,[s*.02,0,0]),add(mount,[s*.10,0,0]),.14,c.plate);
+     cylinder(add(mount,[s*.1,0,0]),add(mount,[s*.15,0,0]),.03,c.steel);
+   }
+ }else{
+   pad(P(146,187),P(205,303),.40,.085);pad(P(204,327),P(350,327),.40,.075);
+   const knee=mix(h.kneeL,h.kneeR,.5),ankle=mix(p.ankleL,p.ankleR,.5),u=unit(sub(ankle,knee)),front=unit([0,u[2],-u[1]]),r=add(mix(knee,ankle,.862),mul(front,.074));
+   cylinder(add(r,[-.26,0,0]),add(r,[.26,0,0]),.056,c.pad);
+   if(equipment)for(const s of [-1,1]){
+     const pivot=add(knee,[s*.31,0,0]),roller=add(r,[s*.31,0,0]);rail(pivot,roller);rail(add(pivot,[0,-pivot[1]+.05,0]),pivot);
+     cylinder(add(pivot,[-.05,0,0]),add(pivot,[.05,0,0]),.065,c.steel);rail(P(105,495,s*.31),P(565,495,s*.31));rail(P(170,495,s*.19),P(174,205,s*.19));
+   }
+ }
+}
+
 function machine(p){
- const h=homeRig,c=colors,setup=data.setup;
+ const h=homeRig,c=colors,setup=data.setup;if(["incline-leg-press","leg-extension"].includes(setup)){pressExtensionMachine(p,h,setup);return;}
+ if(setup==='floor-plank'){box([0,-.025,-1.46],[0,-.025,.57],.70,.04,[79,89,103]);return;}
  if(setup==='one-arm-row'){
   box([-.17,.46,-.80],[-.17,.46,.51],.32,.095,c.pad);
   if(equipment){for(const z of [-.65,.36]){box([-.17,.04,z],[-.17,.41,z],.07,.075,c.metal);box([-.42,.04,z],[.08,.04,z],.075,.075,c.metal)}}
@@ -170,7 +216,7 @@ function machine(p){
   for(const k of ['L','R']){cylinder(join,p['grip'+k],.016,c.plate);ball(p['grip'+k],.029,.029,.029,c.steel)}
   return
  }
- if(['chest-press','pec-fly','overhead-rope'].includes(setup)){pushMachine(p,h,setup);return}if(['seated-curl','lying-curl','kneeling-curl','v-squat','single-calf','hanging','cable-crunch'].includes(setup)){lowerMachine(p,h,setup);if(data.prop==='dumbbell')dumbbells(p);return}if(setup==='incline-db')dbBench(h);
+ if(['chest-press','pec-fly','overhead-rope'].includes(setup)){pushMachine(p,h,setup);return}if(['seated-curl','lying-curl','kneeling-curl','v-squat','true-v-squat','single-calf','hanging','cable-crunch'].includes(setup)){lowerMachine(p,h,setup);if(data.prop==='dumbbell')dumbbells(p);return}if(setup==='incline-db')dbBench(h);
  if(setup==='iso-row'){
   seat(h);chestPad(h);standingPlatform(h);
   for(const [s,k] of [[-1,'L'],[1,'R']]){
@@ -258,6 +304,6 @@ async function load(){try{
  if(!ctx)throw Error('Canvas unavailable');if(selected&&!allowed.has(selected))throw Error('Unknown exercise');
  const response=await fetch((selected?'./data/'+selected+'.json':'./poses.json')+'?v='+VIEWER_VERSION,{cache:'default'});if(!response.ok)throw Error('Motion data unavailable');const x=await response.json();if(![1,2].includes(x.version)||!x.poses.good||x.depth.length<2)throw Error('Invalid motion data');
  data=x;homeRig=jointsAt(data.poses.good[0]);bodyFit=fitBody(data);$('time').max=String(data.depth.length-1);$('time').disabled=false;$('play').disabled=false;
- if(x.title){$('exercise-title').textContent=x.title;document.title=x.title+' · 3D form study';canvas.setAttribute('aria-label','Rotatable schematic 3D model: '+x.title);const options=Object.entries(x.variants).map(([value,pair])=>{const opt=document.createElement('option');opt.value=value;opt.textContent=pair[0];return opt});$('form').replaceChildren(...options);$('form').value='good';updateFormNote();$('equipment').textContent='Machine frame';$('equipment').hidden=['incline-db','dumbbell-standing'].includes(x.setup)}
+ if(x.title){$('exercise-title').textContent=x.title;document.title=x.title+' · 3D form study';canvas.setAttribute('aria-label','Rotatable schematic 3D model: '+x.title);const options=Object.entries(x.variants).map(([value,pair])=>{const opt=document.createElement('option');opt.value=value;opt.textContent=pair[0];return opt});$('form').replaceChildren(...options);$('form').value='good';updateFormNote();$('equipment').textContent='Machine frame';$('equipment').hidden=['incline-db','dumbbell-standing','floor-plank'].includes(x.setup)}
  $('status').textContent='Ready · press Play or scrub a frame.';if(x.camera){const initial=Math.atan2(x.camera.from[0],x.camera.from[2]);document.querySelectorAll('[data-angle]').forEach(b=>{if(b.textContent==='3/4')b.dataset.angle=String(initial)});setAngle(initial)}else render();canvas.dataset.ready='true'
  }catch(e){$('status').textContent='3D guide could not load. Return to the comic animation or try again online.';$('status').dataset.error='true';console.error(e)}}load();
