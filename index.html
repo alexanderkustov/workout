@@ -101,10 +101,9 @@ nav a:hover{border-color:var(--accent)}
  .enhanced .day .load-notes strong{color:var(--text)}
 }
 
-.motion-toggle{display:block;width:100%;min-height:44px;margin:9px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:#252932;font:650 .9rem system-ui;cursor:pointer}
-.motion-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.motion-video{width:100%;max-height:42dvh;display:block;border-radius:12px;background:#fff}
-.motion-note{font-size:.75rem;line-height:1.4;color:var(--muted);margin:6px 0}
+.viewer3d-toggle{display:block;width:100%;min-height:44px;margin:9px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:#252932;font:650 .9rem system-ui;cursor:pointer}
+.viewer3d-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.viewer3d-note{font-size:.75rem;line-height:1.4;color:var(--muted);margin:6px 0}
 /* Compact, optional home-screen install control. */
 .footer-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 footer.shell{padding-inline:24px}
@@ -127,7 +126,7 @@ footer.shell{padding-inline:24px}
 .notes p{margin-block:.75em}
 .load-notes ul{margin-block:8px 4px}
 .viewer3d-panel iframe{display:block;width:100%;height:clamp(420px,69dvh,540px);border:1px solid var(--line);border-radius:10px;background:#171a1f}
-.viewer3d-panel .motion-note{overflow-wrap:anywhere}
+.viewer3d-panel .viewer3d-note{overflow-wrap:anywhere}
 
 /* Mobile usability: expand hit areas rather than padding every workout row.
    Keep numbers intact; conditional load details have a quieter second line. */
@@ -186,11 +185,8 @@ footer.shell{padding-inline:24px}
   <div class="muscle-head"><div><p>Muscles worked</p><h2 id="muscle-title"></h2></div><button class="modal-close" id="muscle-close" type="button" aria-label="Close muscle illustration">×</button></div>
   <div class="muscle-body">
     <svg class="muscle-figure" id="muscle-figure" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
-    <video class="motion-video" id="motion-video" controls loop playsinline muted preload="none" hidden aria-label="Animated exercise demonstration"></video>
-    <button type="button" class="motion-toggle" id="motion-toggle" aria-controls="motion-video" aria-expanded="false" hidden>▶ Show movement</button>
-    <p class="motion-note" id="motion-note" hidden>Illustrated motion guide · controlled range of motion.</p>
-    <button type="button" class="motion-toggle" id="viewer3d-toggle" aria-controls="viewer3d-panel" aria-expanded="false" hidden>Show 3D demonstration</button>
-    <div class="viewer3d-panel" id="viewer3d-panel" hidden><div id="viewer3d-container"></div><p class="motion-note"><a id="viewer3d-full" target="_blank" rel="noopener">Open full viewer</a></p></div>
+    <button type="button" class="viewer3d-toggle" id="viewer3d-toggle" aria-controls="viewer3d-panel" aria-expanded="false" hidden>Show 3D demonstration</button>
+    <div class="viewer3d-panel" id="viewer3d-panel" hidden><div id="viewer3d-container"></div><p class="viewer3d-note"><a id="viewer3d-full" target="_blank" rel="noopener">Open full viewer</a></p></div>
     <div class="muscle-key" id="muscle-key"></div>
     <p class="form-cue" id="form-cue"><strong>Form cue</strong><span id="muscle-cue"></span></p>
     <section class="exercise-prescription" id="exercise-prescription" hidden><strong>Sets, load &amp; rest</strong><p class="prescription-count" id="prescription-count"></p><p id="prescription-load"></p></section>
@@ -490,9 +486,7 @@ const muscleMaps={
     ],
     "cue": "Keep the shoulder blades supported and lower the bar under control.",
     "source": "33049982",
-    "motion": "assets/incline-press.mp4",
-    "viewer3d": "viewer3d/index.html?v=push-3d-1",
-    "motionNote": "Illustrated motion guide · use a rack and safeties for actual barbell training."
+    "viewer3d": "viewer3d/index.html?v=push-3d-1"
   },
   "machine chest press": {
     "title": "Machine chest press",
@@ -577,8 +571,6 @@ const muscleMaps={
     ],
     "cue": "Lead with the elbows, keep a soft bend and lift to around shoulder height without swinging.",
     "source": "32824894",
-    "motion": "assets/db-lateral-raise.mp4",
-    "motionNote": "Raise with softly bent elbows to around shoulder height, then lower smoothly without swinging.",
     "viewer3d": "viewer3d/index.html?exercise=db-lateral&v=quad-3d-1"
   },
   "pec deck": {
@@ -690,8 +682,6 @@ const muscleMaps={
     ],
     "cue": "Pull elbows down, avoid swinging, and lower under control. Aim for strict reps.",
     "source": "21068680",
-    "motion": "assets/pull-pull-up-loop.mp4",
-    "motionNote": "Control the lower phase; avoid swinging and keep the chin clear of the bar.",
     "viewer3d": "viewer3d/index.html?exercise=pull-up&v=quad-3d-1"
   },
   "one-arm db row": {
@@ -740,8 +730,6 @@ const muscleMaps={
     ],
     "cue": "Brace on the bench, drive the elbow back and keep the torso still. Avoid twisting.",
     "source": "19620925",
-    "motion": "assets/pull-one-arm-db-row-loop.mp4",
-    "motionNote": "Brace on the bench and pull towards the hip without twisting.",
     "viewer3d": "viewer3d/index.html?exercise=one-arm-db-row&v=quad-3d-1"
   },
   "neutral-grip lat pulldown": {
@@ -790,8 +778,6 @@ const muscleMaps={
     ],
     "cue": "Drive your elbows towards your ribs, keeping your torso steady instead of rocking.",
     "source": "40981044",
-    "motion": "assets/pull-lat-pulldown-loop.mp4",
-    "motionNote": "Keep your torso steady; pull the neutral handle towards the upper chest.",
     "viewer3d": "viewer3d/index.html?exercise=lat-pulldown&v=quad-3d-1"
   },
   "rope face pull": {
@@ -840,8 +826,6 @@ const muscleMaps={
     ],
     "cue": "Pull towards eye level, hands beside your face and elbows back. Keep the weight light enough to avoid rocking.",
     "sourceUrl": "https://www.nasm.org/resource-center/exercise-library/face-pull",
-    "motion": "assets/pull-rope-face-pull-loop.mp4",
-    "motionNote": "Pull to eye level, then return under control without rocking.",
     "viewer3d": "viewer3d/index.html?exercise=rope-face-pull&v=quad-3d-1"
   },
   "incline db curl": {
@@ -890,8 +874,6 @@ const muscleMaps={
     ],
     "cue": "Keep the upper arms still against gravity. Let the elbows extend under control; curl without swinging.",
     "source": "24150552",
-    "motion": "assets/pull-incline-db-curl-loop.mp4",
-    "motionNote": "Keep upper arms steady and lower dumbbells under control.",
     "viewer3d": "viewer3d/index.html?exercise=incline-db-curl&v=quad-3d-1"
   },
   "db hammer curl": {
@@ -940,8 +922,6 @@ const muscleMaps={
     ],
     "cue": "Maintain a thumbs-up grip, elbows close to your torso and no body swing.",
     "source": "36976950",
-    "motion": "assets/pull-db-hammer-curl-loop.mp4",
-    "motionNote": "Thumbs-up grip; keep elbows near your torso without swinging.",
     "viewer3d": "viewer3d/index.html?exercise=db-hammer-curl&v=quad-3d-1"
   },
   "incline leg press": {
@@ -979,8 +959,6 @@ const muscleMaps={
     ],
     "cue": "Set safeties; keep your pelvis against the pad, heels planted and knees tracking toes. Stop before the lower back rounds.",
     "source": "41630124",
-    "motion": "assets/quad-leg-press-motion.mp4",
-    "motionNote": "Side-view illustrated form guide · back and pelvis supported, feet planted on the sled; avoid forced lockout.",
     "viewer3d": "viewer3d/index.html?exercise=incline-leg-press&v=quad-3d-1"
   },
   "v-squat": {
@@ -1018,9 +996,7 @@ const muscleMaps={
     ],
     "cue": "Keep your feet flat and shoulders under the pads; sit down with knees tracking toes. Set the machine stops; do not force depth.",
     "source": "41379528",
-    "viewer3d": "viewer3d/index.html?exercise=v-squat&v=quad-3d-1",
-    "motion": "assets/quad-v-squat-motion.mp4",
-    "motionNote": "Pivoting shoulder-yoke form guide · keep feet planted, back supported and knees tracking toes. Use your machine’s own stops."
+    "viewer3d": "viewer3d/index.html?exercise=v-squat&v=quad-3d-1"
   },
   "leg extension": {
     "title": "Leg extension",
@@ -1046,8 +1022,6 @@ const muscleMaps={
     ],
     "cue": "Align the knee with the machine pivot, keep hips against the seat, and extend without kicking. Lower slowly.",
     "source": "41630124",
-    "motion": "assets/quad-leg-extension-motion.mp4",
-    "motionNote": "Side-view illustrated form guide · align knee with the pivot; keep thighs still and lower under control.",
     "viewer3d": "viewer3d/index.html?exercise=leg-extension&v=quad-3d-1"
   },
   "seated leg curl": {
@@ -1085,14 +1059,10 @@ const muscleMaps={
     ],
     "cue": "Align your knees with the pivot, secure the thigh pad and curl the heels down and back. Avoid lifting your hips.",
     "source": "33009197",
-    "viewer3d": "viewer3d/index.html?exercise=seated-leg-curl&v=quad-3d-1",
-    "motion": "assets/quad-seated-leg-curl-motion.mp4",
-    "motionNote": "Side-view illustrated form guide · secure thighs, align knees with the pivot and curl the heels down and back."
+    "viewer3d": "viewer3d/index.html?exercise=seated-leg-curl&v=quad-3d-1"
   },
   "supported single-leg standing calf raise": {
     "title": "Supported single-leg standing calf raise",
-    "motion": "assets/quad-single-leg-calf-motion.mp4",
-    "motionNote": "Side-view illustrated form guide · keep the forefoot supported, let the heel descend under control and rise smoothly without bouncing.",
     "pose": "quad",
     "view": [
       524,
@@ -1174,8 +1144,6 @@ const muscleMaps={
     ],
     "cue": "Elbows under shoulders, ribs down and glutes lightly braced. Keep head, hips and heels aligned; stop before hips sag.",
     "sourceUrl": "https://www.nasm.org/resource-center/exercise-library/plank",
-    "motion": "assets/quad-plank-hold.mp4",
-    "motionNote": "Static hold demonstration · keep shoulders, hips and heels aligned while breathing normally. The progress bar illustrates the hold, not repetitions.",
     "viewer3d": "viewer3d/index.html?exercise=plank&v=quad-3d-1"
   },
   "incline db press": {
@@ -1634,9 +1602,7 @@ const muscleMaps={
     ],
     "cue": "Push your hips back, keep knees softly bent and dumbbells close to the legs. Stop before the back rounds; stand tall without leaning back.",
     "source": "35162922",
-    "viewer3d": "viewer3d/index.html?exercise=db-rdl&v=quad-3d-1",
-    "motion": "assets/db-rdl-rig.mp4",
-    "motionNote": "Keep the dumbbells close; stop at your deepest controlled hip hinge, rather than reaching for a fixed height."
+    "viewer3d": "viewer3d/index.html?exercise=db-rdl&v=quad-3d-1"
   },
   "kneeling leg curl": {
     "title": "Kneeling leg curl (unilateral machine)",
@@ -1870,10 +1836,6 @@ function svgNode(tag,attrs,text){
   return el;
 }
 let activeTrigger=null;
-const motionVideo=document.getElementById('motion-video');
-const motionToggle=document.getElementById('motion-toggle');
-const motionNote=document.getElementById('motion-note');
-let currentMotion=null;
 let currentViewer3d=null;
 const viewer3dToggle=document.getElementById('viewer3d-toggle');
 const viewer3dPanel=document.getElementById('viewer3d-panel');
@@ -1882,12 +1844,8 @@ function resetViewer3d(){
   viewer3dContainer.replaceChildren();viewer3dPanel.hidden=true;figure.toggleAttribute('hidden',false);
   viewer3dToggle.textContent='Show 3D demonstration';viewer3dToggle.setAttribute('aria-expanded','false');
 }
-function resetMotion(){
-  motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load();motionVideo.hidden=true;motionNote.hidden=true;figure.toggleAttribute('hidden',false);
-  motionToggle.textContent='▶ Show movement';motionToggle.setAttribute('aria-expanded','false');
-}
 function showMuscles(map,trigger,exercise){
-  resetMotion();resetViewer3d();currentMotion=map?.motion||null;currentViewer3d=map?.viewer3d||null;viewer3dToggle.hidden=!currentViewer3d;motionToggle.hidden=!currentMotion;motionNote.textContent=map?.motionNote||'Illustrated motion guide · controlled range of motion.';
+  resetViewer3d();currentViewer3d=map?.viewer3d||null;viewer3dToggle.hidden=!currentViewer3d;
   activeTrigger=trigger;
   document.querySelector('.muscle-head p').textContent=map?'Muscles worked':'Exercise notes';
   document.getElementById('muscle-title').textContent=map?.title||exercise.name;
@@ -1961,22 +1919,15 @@ muscleModal.addEventListener('click',e=>{
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)muscleModal.close();
   }
 });
-motionToggle.addEventListener('click',()=>{
-  if(!currentMotion)return;
-  if(!motionVideo.hidden){resetMotion();return;}
-  resetViewer3d();motionVideo.src=currentMotion;motionVideo.hidden=false;motionNote.hidden=false;figure.toggleAttribute('hidden',true);
-  motionToggle.textContent='Show muscle map';motionToggle.setAttribute('aria-expanded','true');
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)motionVideo.play().catch(()=>{});
-});
 viewer3dToggle.addEventListener('click',()=>{
   if(!currentViewer3d)return;
   if(!viewer3dPanel.hidden){resetViewer3d();return;}
-  resetMotion();figure.toggleAttribute('hidden',true);viewer3dPanel.hidden=false;
+  figure.toggleAttribute('hidden',true);viewer3dPanel.hidden=false;
   const frame=document.createElement('iframe');frame.title='Interactive 3D form study: '+document.getElementById('muscle-title').textContent;frame.src=currentViewer3d;
   viewer3dContainer.replaceChildren(frame);document.getElementById('viewer3d-full').href=currentViewer3d;
   viewer3dToggle.textContent='Return to muscle map';viewer3dToggle.setAttribute('aria-expanded','true');
 });
-muscleModal.addEventListener('close',()=>{resetMotion();resetViewer3d();currentMotion=null;currentViewer3d=null;motionToggle.hidden=true;viewer3dToggle.hidden=true;activeTrigger?.focus();});
+muscleModal.addEventListener('close',()=>{resetViewer3d();currentViewer3d=null;viewer3dToggle.hidden=true;activeTrigger?.focus();});
 </script>
 </body>
 </html>

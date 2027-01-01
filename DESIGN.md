@@ -20,7 +20,7 @@ Keep the existing dark palette. Use the same semantic tokens across new componen
 | Accent / `--accent` | `#e5fa35` | Active day, exercise links, prescribed sets/reps, focus |
 | On-accent | `#151719` | Text on the yellow fill |
 | Assisting muscle marker | `#63d4df` | Secondary muscles in diagrams only |
-| Artwork background | `#f8f7f4` (motion), `#f8f8f8` (map) | Neutral light stage behind illustration |
+| Artwork background | `#f8f8f8` (map) | Neutral light stage behind illustration |
 | 3D stage | `#1d222a` on `#171a1f` | Rotatable demonstration |
 
 Yellow is a functional highlight, not a decorative wash. Use dark ink on a yellow-filled control. Keep text readable on dark surfaces; do not use color alone to distinguish primary/assisting anatomy or selected states. The numbered muscle legend must match the numbered map.
@@ -49,29 +49,29 @@ Yellow is a functional highlight, not a decorative wash. Use dark ink on a yello
 
 Use the existing `<dialog>` pattern, 94vw / max 480px, max height 92dvh, scrollable body, visible close button. Keep keyboard focus and return focus to the originating exercise. Closing must stop media and restore the static map. Title identifies the actual selected exercise, including an alternative.
 
-Order: exercise title → muscle illustration → optional movement and 3D controls → numbered muscle legend → concise form cue → sets/load/rest → exercise-specific workout notes. Preserve relevant warm-up and progression notes here. Unmapped session rules remain accessible rather than disappearing.
+Order: exercise title → muscle illustration → optional 3D control → numbered muscle legend → concise form cue → sets/load/rest → exercise-specific workout notes. Preserve relevant warm-up and progression notes here. Unmapped session rules remain accessible rather than disappearing.
 
 - Static map is the initial view; retain correct crops, aspect ratios and readable numbered callouts. Yellow = primary and cyan = assisting; both have explicit text labels. Approximate anatomy locations, never invented activation percentages.
-- Keep motion and 3D views optional and mutually exclusive. Secondary controls use the dark surface and yellow text; active controls have a clear selected state and descriptive labels. Do not preload assets for unopened exercises.
-- Keep illustrations and videos framed consistently, with containing rather than clipping important joints or equipment. Keep the current compact header within the dialog; do not add "prototype" or repeated headings, lengthy disclaimers or credit blocks there.
+- Use the rotatable 3D viewer as the only moving exercise demonstration; the static muscle map remains the default. Secondary controls use the dark surface and yellow text; active controls have a clear selected state and descriptive labels. Do not preload assets for unopened exercises.
+- Keep illustrations and the 3D stage framed consistently, with containing rather than clipping important joints or equipment. Keep the current compact header within the dialog; do not add "prototype" or repeated headings, lengthy disclaimers or credit blocks there.
 - 3D: the embedded viewer opens the exact selected exercise and starts paused. Retain play/pause, speed, scrubbing, camera angle, correct/common-form examples and the standalone exercise selector where supported. Hide redundant standalone chrome in embedded mode. Keep the canvas and controls readable; don't make rotation trap page scrolling unnecessarily.
 
-## 5. Character, motion and performance
+## 5. Character, 3D motion and performance
 
 - Maintain the established comic athlete, yellow top, dark shorts and consistent proportions. Use original approved art, coherent poses and anatomically plausible movement. A stylized guide is not a measured anatomical or motion-capture model.
-- Produce short, seamless, silent clips offline (current approved pipeline: Anime.js / continuous joint-weighted mesh + FFmpeg). Favor compact H.264 MP4, roughly 2–4 seconds, sized for mobile; review decoded start, intermediate, deepest and final frames for continuity, control and plausible range. No split torso, implausible joint movement, misleading camera zoom or slideshow.
-- Never add live animation-engine bundles merely to display the finished videos. Konva Asset Lab and alternative renderers such as Remotion are private production tools, not dependencies of the public workout view.
-- Poster and static art should work without the optional video/3D. Load media on explicit activation and respect reduced-motion preferences. Avoid unnecessary external network requests.
-- Preserve PWA manifest identity/scope, offline saved-copy notice, network-first navigation and existing install fallback. Never cache partial video range responses as complete files; serve byte ranges from a verified full offline MP4.
+- Improve the existing rotatable 3D demonstrations in place. Test contact with the actual equipment, joint geometry, range of motion, controlled transitions and each camera angle. Do not produce or publish separate 2D clips, GIFs or MP4 demonstrations. Previously committed video assets are retained in the repository, not linked or loaded by the app.
+- Keep the existing lightweight viewer and its local data. Do not introduce a new public animation engine or proprietary remote runtime just for novelty. Prioritise improving the 3D model and movement quality.
+- Static art should work without the optional 3D player. Load the viewer on explicit activation and respect reduced-motion preferences. Avoid unnecessary external network requests.
+- Preserve PWA manifest identity/scope, offline saved-copy notice, network-first navigation and existing install fallback. Exclude archived movement videos and GIFs from the offline pack.
 - Keep AI entry points `llms.txt`, `llms-full.txt`, and `workout.json` generated from the canonical README. UI-only work must not duplicate or change exercise data.
 
 ## 6. Interaction, accessibility and verification
 
-Default to simple semantic HTML/CSS/JS. Use visible focus indicators, clear dialog labels, meaningful button names, real buttons for actions and correct link behavior. Aim for at least 44×44px effective touch targets for key controls (especially day tabs, modal close and movement buttons), with enough separation for gym-floor use; some current compact controls are smaller, so treat this as a future targeted polish goal, not a claim that all current controls meet it. Keep focus styles and reduced-motion behavior.
+Default to simple semantic HTML/CSS/JS. Use visible focus indicators, clear dialog labels, meaningful button names, real buttons for actions and correct link behavior. Aim for at least 44×44px effective touch targets for key controls (especially day tabs, modal close and 3D buttons), with enough separation for gym-floor use; some current compact controls are smaller, so treat this as a future targeted polish goal, not a claim that all current controls meet it. Keep focus styles and reduced-motion behavior.
 
 Before publishing a UI change:
 - Test narrow mobile widths (at least 320, 390 and 430px) and desktop, with long exercise names and conditional loads. No horizontal overflow, clipped labels or jumpy tabs.
-- Verify all five tabs, deep links and selected-day restoration; test an exercise with a primary/alternate, long notes, static map, optional motion and optional 3D. Confirm the exact correct media, no background playback and close/return focus.
+- Verify all five tabs, deep links and selected-day restoration; test an exercise with a primary/alternate, long notes, static map and optional 3D. Confirm the exact correct media, no background playback and close/return focus.
 - Verify install/footer/disclosure placement, offline fallback where relevant, and that README/AI data has not been changed by a design-only task. A desktop simulation is not an Android-device test.
 - Prefer targeted polish over a redesign. No unsolicited changes to the user-facing layout, training prescription, app colors, external services or libraries. Preserve a tested function when making visual changes; explain any proposed substantive change in plain English first.
 
@@ -83,6 +83,6 @@ The structure of this guide is inspired by [awesome-design-md](https://github.co
 ## Offline and screen controls
 
 - The footer shows a single generated build version. `_includes/build-version.html` uses Jekyll's single site-wide build timestamp (including seconds), so same-day redeployments get a new snapshot; the same stamp appears in the HTML metadata, service worker cache name, workout.json, llms.txt and llms-full.txt.
-- The service worker downloads one versioned offline snapshot (page, data, all current static exercise images, 3D viewer files and motion MP4s). It validates the plan/text version before activation; failed installation keeps the old working cache. Root navigation and machine-readable data try the network first, and fall back to the cached snapshot. Video byte ranges are served from complete cached MP4s. Never treat a partial media response as a full cache entry.
+- The service worker downloads one versioned offline snapshot (page, data, all current static exercise images and 3D viewer files). It validates the plan/text version before activation; failed installation keeps the old working cache. Root navigation and machine-readable data try the network first, and fall back to the cached snapshot. Archived motion MP4s, WebMs and GIFs are excluded from the pack.
 - Footer status reports offline readiness only for a matching version. A mismatch offers refresh but does not reload during a workout. Offline saved copies are labeled; browser eviction or failed first installation can remove offline access. No new runtime dependency or workout-data duplication.
 - Keep screen on is an opt-in per-page-session toggle; release on hide/exit, reacquire when visible if still requested, and show actual device rejection/release. Do not enable by default or claim device-specific behavior without a real device test.

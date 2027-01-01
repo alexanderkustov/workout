@@ -17,7 +17,10 @@ const files=[
 {%- assign relative = file.path | remove_first: "/" -%}
 {%- assign root = relative | split: "/" | first -%}
 {%- if root == "assets" or root == "viewer3d" -%}
+{%- assign ext = file.extname | downcase -%}
+{%- unless ext == ".mp4" or ext == ".webm" or ext == ".gif" -%}
 {{ relative | jsonify }},
+{%- endunless -%}
 {%- endif -%}
 {%- endfor %}
 ];
@@ -95,35 +98,6 @@ async function staticFile(request,key){
   // strings modify viewer state/cache-busters, not the static file itself.
   return await cached(key)||await network(request);
 }
-function invalidRange(size){
-  return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
-}
-async function offlineVideo(request,key){
-  const complete=await cached(key);
-  if(!complete)return fetch(request);
-  const range=request.headers.get('Range');
-  if(!range)return complete;
-  // Chrome requests byte ranges to seek. Never save a network 206 as a full file.
-  const body=await complete.blob(),size=body.size;
-  const m=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
-  if(!m||(!m[1]&&!m[2])||!size)return invalidRange(size);
-  let start,end;
-  if(!m[1]){
-    const count=Number(m[2]);
-    if(!Number.isSafeInteger(count)||count<=0)return invalidRange(size);
-    start=Math.max(0,size-count);end=size-1;
-  }else{
-    start=Number(m[1]);end=m[2]?Number(m[2]):size-1;
-    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||end<start)return invalidRange(size);
-    end=Math.min(end,size-1);
-  }
-  const part=body.slice(start,end+1,'video/mp4');
-  return new Response(part,{status:206,headers:{
-    'Content-Type':'video/mp4',
-    'Content-Range':'bytes '+start+'-'+end+'/'+size,
-    'Content-Length':String(part.size),'Accept-Ranges':'bytes'
-  }});
-}
 self.addEventListener('fetch',event=>{
   const request=event.request,u=new URL(request.url);
   if(request.method!=='GET'||u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname))return;
@@ -136,7 +110,6 @@ self.addEventListener('fetch',event=>{
     event.respondWith(currentData(request,key));return;
   }
   if(!ALLOWED.has(key))return;
-  if(/\.mp4$/i.test(u.pathname)){event.respondWith(offlineVideo(request,key));return;}
   if(request.headers.has('Range'))return;
   event.respondWith(staticFile(request,key));
 });
